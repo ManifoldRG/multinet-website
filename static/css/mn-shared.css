@@ -119,6 +119,13 @@ body {
 .mn-hdr__seg:hover i,
 .mn-hdr__seg.is-current i { opacity: 1; }
 
+/* The Academicons arXiv mark is drawn in hairlines, so at the bar's 60%
+   icon opacity it all but disappears. Full strength, a touch larger, and a
+   stroke in the text colour to give its lines some weight - wherever it is
+   used (bar, drawer, hero button). */
+.ai-arxiv { font-size: 1.1em; -webkit-text-stroke: 0.7px currentColor; }
+.mn-hdr__seg i.ai-arxiv { font-size: 1em; opacity: 1; }
+
 /* The pill takes ~0.28s to arrive; fading the label to white over the same
    window stops it turning white before the blue is under it. */
 .mn-hdr__seg { transition: color 0.22s ease 0.04s; }
