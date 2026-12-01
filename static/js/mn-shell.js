@@ -72,6 +72,7 @@
   // built at load time and would otherwise read it as undefined.
   var SIGNUP = "https://tally.so/r/7RGXaZ?utm_source=multinet-website&utm_medium=website&utm_campaign=multinet-v2-r1-astra-opus";
   var REPORT = "https://www.fig.inc/blog/multinet-v2-preview-astra-opus/";
+  var PREPRINT = "https://arxiv.org/abs/2611.33162";
 
   // ---- The whole site, in one tree ----------------------------------------
   // This is the drawer. Everything the site has is reachable from here.
@@ -102,6 +103,7 @@
       ]
     },
     { id: "report", label: "Technical Report", icon: "fas fa-book-open", href: REPORT },
+    { id: "preprint", label: "Paper", icon: "ai ai-arxiv", href: PREPRINT, external: true },
     { id: "play", label: "Play the Maze", icon: "fas fa-gamepad", href: home("#play-the-maze") },
     { id: "archive", label: "MultiNet v1.0", icon: "fas fa-archive", href: url("static/pages/archive.html") },
     // Same destination as the banner's call to action - one form, one place
@@ -207,6 +209,7 @@
   var SHORTCUTS = [
     { id: "play", label: "Play the maze", href: home("#play-the-maze"), icon: "fas fa-gamepad" },
     { id: "report", label: "Technical report", href: REPORT, icon: "fas fa-book-open", short: "Report" },
+    { id: "preprint", label: "Paper", href: PREPRINT, icon: "ai ai-arxiv", external: true },
     { id: "archive", label: "MultiNet v1.0", href: url("static/pages/archive.html"),
       icon: "fas fa-archive", short: "v1.0" }
   ];
@@ -216,7 +219,7 @@
     // shows where you are as well as where you can go.
     var items = SHORTCUTS.map(function (s) {
       var here = s.id === current ? " is-current" : "";
-      return '<a class="mn-hdr__seg' + here + '" href="' + selfAware(s.href) + '">' +
+      return '<a class="mn-hdr__seg' + here + '" href="' + selfAware(s.href) + '"' + extAttrs(s) + '>' +
         (s.icon ? '<i class="' + s.icon + '" aria-hidden="true"></i>' : "") +
         // The short label only exists so the track can shed width before it
         // has to drop the entry entirely.
