@@ -190,6 +190,15 @@
       sine(1800, 55, 0.14, 0.04, 0.8),
       lowpass(noise(70, 0.1, 0.02, 0.75, 7), 0.4),
     );
+    const warp = mix(
+      chirp(520, 1240, 160, 0.4, 0.03, 0.5),
+      sine(1560, 80, 0.22, 0.06, 0.7),
+    );
+    const kill = mix(
+      chirp(520, 90, 240, 0.42, 0.03, 0.5),
+      sine(90, 220, 0.4, 0.02, 0.6),
+      lowpass(noise(200, 0.22, 0.02, 0.65, 9), 0.18),
+    );
 
     return {
       step,
@@ -202,6 +211,8 @@
       success,
       restart: whoosh,
       navigate,
+      warp,
+      kill,
     };
   }
 
@@ -289,6 +300,10 @@
     yellow: "#ffe119",
     grey: "#a9a9a9",
     gray: "#a9a9a9",
+    dark_red: "#99242c",
+    light_blue: "#aad2ff",
+    orange: "#ffa840",
+    cyan: "#00dcdc",
   };
 
   const KEY_TO_ACTION = {
@@ -384,6 +399,8 @@
         else if (effect.kind === "flash") waiters.push(this.flash(effect));
         else if (effect.kind === "fade") waiters.push(this.fade(effect));
         else if (effect.kind === "press") waiters.push(this.press(effect));
+        else if (effect.kind === "kill") waiters.push(this.kill(effect));
+        else if (effect.kind === "warp") waiters.push(this.warp(effect));
       }
       return Promise.all(waiters);
     },
@@ -515,6 +532,99 @@
         requestAnimationFrame(tick);
       });
     },
+    kill(effect) {
+      if (!this.layer) return Promise.resolve();
+      const duration = Math.max(1, effect.durationMs || 480);
+      const veil = document.createElement("div");
+      veil.style.cssText =
+        "position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:rgba(160,16,16,0)";
+      const hit = this.placeCell(effect);
+      hit.style.mixBlendMode = "screen";
+      const mark = document.createElement("div");
+      mark.style.cssText = "position:absolute;inset:0;";
+      for (const rot of ["45deg", "-45deg"]) {
+        const bar = document.createElement("div");
+        bar.style.cssText =
+          `position:absolute;left:50%;top:22%;width:3px;height:56%;background:rgba(255,90,90,0.95);transform:translateX(-50%) rotate(${rot});transform-origin:center center;`;
+        mark.appendChild(bar);
+      }
+      hit.appendChild(mark);
+      const spawn = effect.dest ? this.placeCell({ ...effect, cell: effect.dest }) : null;
+      if (spawn) spawn.style.mixBlendMode = "screen";
+      this.layer.appendChild(veil);
+      this.layer.appendChild(hit);
+      if (spawn) this.layer.appendChild(spawn);
+      const start = performance.now();
+      return new Promise((resolve) => {
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          veil.style.background = t < 0.45
+            ? `rgba(160,16,16,${0.45 * (1 - t / 0.45)})`
+            : "rgba(160,16,16,0)";
+          const die = Math.sin(Math.min(1, t / 0.5) * Math.PI);
+          hit.style.background = `rgba(220,40,40,${0.7 * die})`;
+          mark.style.opacity = t < 0.55 ? String(1 - t / 0.55) : "0";
+          if (spawn) {
+            const respawn = t > 0.35 ? Math.sin(((t - 0.35) / 0.65) * Math.PI) : 0;
+            spawn.style.background = `rgba(255,210,180,${0.6 * respawn})`;
+          }
+          if (t < 1) requestAnimationFrame(tick);
+          else {
+            veil.remove();
+            hit.remove();
+            if (spawn) spawn.remove();
+            resolve();
+          }
+        };
+        requestAnimationFrame(tick);
+      });
+    },
+    warp(effect) {
+      if (!this.layer) return Promise.resolve();
+      const duration = Math.max(1, effect.durationMs || 300);
+      const origin = this.placeCell(effect);
+      origin.style.mixBlendMode = "screen";
+      const land = effect.dest ? this.placeCell({ ...effect, cell: effect.dest }) : null;
+      if (land) land.style.mixBlendMode = "screen";
+      const beam = document.createElement("div");
+      if (effect.dest) {
+        const gridW = Math.max(1, effect.gridW || 1);
+        const gridH = Math.max(1, effect.gridH || 1);
+        const [x0, y0] = effect.cell;
+        const [x1, y1] = effect.dest;
+        const cx0 = ((x0 + 0.5) / gridW) * 100;
+        const cy0 = ((y0 + 0.5) / gridH) * 100;
+        const dx = ((x1 + 0.5) / gridW) * 100 - cx0;
+        const dy = ((y1 + 0.5) / gridH) * 100 - cy0;
+        const len = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx) * (180 / Math.PI);
+        beam.style.cssText =
+          `position:absolute;left:${cx0}%;top:${cy0}%;width:${len}%;height:2px;background:rgba(160,200,255,0.85);transform-origin:0 50%;transform:rotate(${ang}deg);pointer-events:none;`;
+        this.layer.appendChild(beam);
+      }
+      this.layer.appendChild(origin);
+      if (land) this.layer.appendChild(land);
+      const start = performance.now();
+      return new Promise((resolve) => {
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          origin.style.background = `rgba(170,120,255,${0.65 * Math.sin(Math.min(1, t / 0.65) * Math.PI)})`;
+          if (land) {
+            const landT = Math.max(0, (t - 0.2) / 0.8);
+            land.style.background = `rgba(80,210,255,${0.65 * Math.sin(landT * Math.PI)})`;
+          }
+          beam.style.opacity = t < 0.85 ? String(1 - t) : "0";
+          if (t < 1) requestAnimationFrame(tick);
+          else {
+            origin.remove();
+            if (land) land.remove();
+            beam.remove();
+            resolve();
+          }
+        };
+        requestAnimationFrame(tick);
+      });
+    },
   };
 
   const playHost = document.getElementById("play-host");
@@ -586,6 +696,12 @@
     }
     if (kind === "goal") {
       return `<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="8" rx="2" fill="none" stroke="${c}" stroke-width="2"/><path d="M12 12v5M9 20h6" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/></svg>`;
+    }
+    if (kind === "teleport") {
+      return `<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="${c}" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="${c}" stroke-width="2"/></svg>`;
+    }
+    if (kind === "rotate") {
+      return `<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h10M13 7l5 5-5 5" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
     if (kind === "block") {
       return `<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="${c}" stroke-width="2"/></svg>`;
