@@ -10,6 +10,10 @@
   // browser blocks the call before it leaves the machine.
   const API_DEFAULT = "https://multinet-maze-629742132540.us-central1.run.app";
   const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
+  // R1 Results page keeps the legacy R1 maze set; everything else is Mechanics-15.
+  const RELEASE =
+    document.body.getAttribute("data-play-release") ||
+    (document.body.getAttribute("data-mn-page") === "v2r1" ? "r1" : "r2");
   const FACING = ["East", "South", "West", "North"];
   const FACING_ARROW = ["→", "↓", "←", "↑"];
 
@@ -765,13 +769,18 @@
     if (els.overlayBody) els.overlayBody.innerHTML = "";
   }
 
+  function axisIsEditable(settings, axis) {
+    // Only axes with explicit choices (play_mode) are cycleable; 1–7 stay frozen.
+    return !!settings.editable && Array.isArray(axis.choices) && axis.choices.length > 0;
+  }
+
   function renderSettingsBody(settings) {
     cachedSettings = settings;
-    const editable = !!settings.editable;
     const rows = (settings.axes || [])
       .map((axis) => {
-        const rowClass = editable ? "settings-row is-editable" : "settings-row";
-        const title = editable ? ` title="Press ${escapeHtml(axis.key)} to cycle"` : "";
+        const canEdit = axisIsEditable(settings, axis);
+        const rowClass = canEdit ? "settings-row is-editable" : "settings-row";
+        const title = canEdit ? ` title="Press ${escapeHtml(axis.key)} to cycle"` : "";
         return (
           `<div class="${rowClass}" data-setting-key="${escapeHtml(axis.key)}"${title}>` +
           `<span class="settings-key">${escapeHtml(axis.key)}</span>` +
@@ -919,8 +928,11 @@
   if (els.overlayBody) {
     els.overlayBody.addEventListener("click", (ev) => {
       const row = ev.target.closest("[data-setting-key]");
-      if (!row || !cachedSettings || !cachedSettings.editable) return;
-      cycleSetting(row.getAttribute("data-setting-key"));
+      if (!row || !cachedSettings) return;
+      const key = row.getAttribute("data-setting-key");
+      const axis = (cachedSettings.axes || []).find((a) => String(a.key) === String(key));
+      if (!axis || !axisIsEditable(cachedSettings, axis)) return;
+      cycleSetting(key);
     });
   }
   if (els.endDownload) els.endDownload.onclick = () => downloadTrajectory();
@@ -1227,11 +1239,10 @@
       if (
         overlayMode === "settings" &&
         cachedSettings &&
-        cachedSettings.editable &&
-        /^[1-9]$/.test(ev.key)
+        /^[0-9]$/.test(ev.key)
       ) {
         const axis = (cachedSettings.axes || []).find((a) => String(a.key) === ev.key);
-        if (axis) {
+        if (axis && axisIsEditable(cachedSettings, axis)) {
           ev.preventDefault();
           cycleSetting(ev.key);
         }
@@ -1279,11 +1290,11 @@
       const params = new URLSearchParams(location.search);
       let taskId = params.get("task");
       if (!taskId) {
-        const res = await fetch(API + "/api/game/tasks");
+        const res = await fetch(API + "/api/game/tasks?release=" + encodeURIComponent(RELEASE));
         const data = await res.json();
         taskId = data.tasks[0].taskId;
       }
-      const data = await api("/api/game/start", { taskId });
+      const data = await api("/api/game/start", { taskId, release: RELEASE });
       gameId = data.gameId;
       cachedSettings = data.settings || null;
       render(data.task, data.view);

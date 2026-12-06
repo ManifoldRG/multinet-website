@@ -81,7 +81,8 @@
     {
       label: "Benchmark Releases", icon: "fas fa-microscope",
       children: [
-        { id: "v2r1", label: "2.0 Preview", icon: "fas fa-project-diagram", href: home() },
+        { id: "v2", label: "2.0 Preview", icon: "fas fa-project-diagram", href: home() },
+        { id: "v2r1", label: "R1 Results", icon: "fas fa-chart-bar", href: url("static/pages/Multinetv2r1.html") },
         { id: "v1", label: "v1.0 - Generalist", icon: "fas fa-rocket", href: url("static/pages/Multinetv1.html") },
         { id: "v02", label: "v0.2 - Gameplay", icon: "fas fa-gamepad", href: url("static/pages/Multinetv02.html") },
         { id: "v01", label: "v0.1 - Robotics", icon: "fas fa-robot", href: url("static/pages/Multinetv01.html") }
@@ -313,7 +314,7 @@
   // have happened since. Every page that is not the current release carries
   // this, including archive.html - despite its title, its content is the old
   // MultiNet landing page rather than an index.
-  var SUPERSEDED = ["v01", "v02", "v1", "about", "archive"];
+  var SUPERSEDED = ["v2r1", "v01", "v02", "v1", "about", "archive"];
 
   function buildStale(current) {
     if (SUPERSEDED.indexOf(current) === -1) return "";
