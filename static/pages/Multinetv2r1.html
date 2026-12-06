@@ -56,7 +56,7 @@
   <link rel="stylesheet" href="../css/index.css">
   <link rel="stylesheet" href="../css/mn-shared.css?v=r11">
   <link rel="stylesheet" href="../css/r1-components.css?v=r11">
-  <link rel="stylesheet" href="../css/play.css?v=p1b9">
+  <link rel="stylesheet" href="../css/play.css?v=p1c9">
 
   <script defer src="../js/fontawesome.all.min.js"></script>
 
@@ -962,6 +962,13 @@
 
               <div class="stage">
                 <img id="grid" alt="MiniGrid">
+                <div id="text-pane" class="text-pane" hidden>
+                  <div class="text-pane-banner">
+                    TEXT-ONLY MODE
+                    <span>(matches what the model receives — no image shown)</span>
+                  </div>
+                  <div id="text-pane-body" class="text-pane-body"></div>
+                </div>
                 <div id="end">
                   <div class="panel">
                     <h2 id="end-title"></h2>
@@ -980,6 +987,8 @@
 
               <aside class="rail right">
                 <h2 class="section muted">Status</h2>
+                <div class="stat" id="moves"></div>
+                <div class="stat" id="stall"></div>
                 <div class="stat facing" id="facing"></div>
                 <div class="stat carrying" id="carrying"></div>
 
@@ -990,7 +999,7 @@
 
             <div class="hint">
               <div class="hint-main">Solve the task using only the information visible in the maze.</div>
-              <div class="hint-meta">R to reset</div>
+              <div class="hint-meta">[ / ] switch task · Tab settings · M model view · R reset</div>
             </div>
           </div>
 
@@ -1211,7 +1220,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="../js/play.js?v=p1c5"></script>
+<script src="../js/play.js?v=p1c8"></script>
 <script src="../js/mn-shell.js?v=r12"></script>
 <script src="../js/v2_r1_results_table.js?v=r12"></script>
 <script src="../js/v2_r1_finding_charts.js?v=r11"></script>

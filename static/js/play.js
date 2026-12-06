@@ -330,9 +330,13 @@
     card: document.getElementById("card"),
     end: document.getElementById("end"),
     grid: document.getElementById("grid"),
+    textPane: document.getElementById("text-pane"),
+    textPaneBody: document.getElementById("text-pane-body"),
     taskId: document.getElementById("task-id"),
     taskText: document.getElementById("task-text"),
     progress: document.getElementById("progress"),
+    moves: document.getElementById("moves"),
+    stall: document.getElementById("stall"),
     facing: document.getElementById("facing"),
     carrying: document.getElementById("carrying"),
     controls: document.getElementById("controls"),
@@ -943,6 +947,26 @@
       `<span class="stat-value">${valueHtml}</span>`;
   }
 
+  function budgetColor(fraction, forceWarn) {
+    if (forceWarn) return "#ffc430";
+    if (fraction < 0.3) return "#ff4856";
+    if (fraction < 0.5) return "#ffc430";
+    return "#40ff8c";
+  }
+
+  // Desktop-matching drain bar: count + rounded track filled to remaining/total.
+  function setBudgetStat(el, label, remaining, total, forceWarn) {
+    const frac = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 0;
+    const color = budgetColor(frac, forceWarn);
+    el.innerHTML =
+      `<span class="stat-label">${label}</span>` +
+      `<span class="stat-budget">` +
+      `<span class="stat-budget-count" style="color:${color}">${remaining}</span>` +
+      `<span class="stat-budget-track">` +
+      `<span class="stat-budget-fill" style="width:${(frac * 100).toFixed(1)}%;background:${color}"></span>` +
+      `</span></span>`;
+  }
+
   function renderProgress(progress) {
     els.progress.innerHTML = "";
     if (!progress.length) return;
@@ -1088,6 +1112,19 @@
     });
   }
 
+  function renderTextPane(sections) {
+    if (!els.textPaneBody) return;
+    els.textPaneBody.innerHTML = (sections || [])
+      .map(
+        (sec) =>
+          `<section class="text-pane-section">` +
+          `<h4>${escapeHtml(sec.title)}</h4>` +
+          `<pre>${escapeHtml(sec.text || "")}</pre>` +
+          `</section>`,
+      )
+      .join("");
+  }
+
   async function render(nextTask, nextView, opts = {}) {
     task = nextTask || task;
     view = nextView;
@@ -1101,11 +1138,27 @@
         ? `${task.taskId} · ${task.taskIndex + 1} / ${task.taskCount}`
         : task.instruction;
     }
-    if (els.grid.src !== view.gridImage) {
+
+    // Desktop parity: coords/ascii/json replace the grid with model text.
+    const textOnly = view.observation === "text_only";
+    if (els.textPane) els.textPane.hidden = !textOnly;
+    if (els.grid) els.grid.hidden = !!textOnly;
+    if (textOnly) {
+      renderTextPane(view.textSections);
+      await new Promise((r) => requestAnimationFrame(r));
+    } else if (view.gridImage && els.grid.src !== view.gridImage) {
       els.grid.src = view.gridImage;
       await waitForGrid();
     } else {
       await new Promise((r) => requestAnimationFrame(r));
+    }
+
+    setBudgetStat(els.moves, "Moves", view.movesRemaining, view.maxSteps, false);
+    if (view.stallRemaining != null && view.stallK != null) {
+      setBudgetStat(els.stall, "Until stall", view.stallRemaining, view.stallK, true);
+      els.stall.style.display = "";
+    } else {
+      els.stall.style.display = "none";
     }
 
     const dir = FACING[view.facing];

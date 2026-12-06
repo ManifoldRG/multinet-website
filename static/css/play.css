@@ -202,6 +202,38 @@
   line-height: 1.3;
 }
 
+.play-host .stat .stat-budget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1.4rem;
+}
+
+.play-host .stat .stat-budget-count {
+  flex: 0 0 auto;
+  min-width: 1.6em;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.play-host .stat .stat-budget-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  overflow: hidden;
+}
+
+.play-host .stat .stat-budget-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  min-width: 0;
+}
+
 .play-host .stat.facing .stat-value { color: var(--facing); }
 
 .play-host .facing-icon {
@@ -316,6 +348,73 @@
   box-sizing: border-box;
   object-fit: fill;
   will-change: transform;
+}
+
+#grid[hidden] {
+  display: none;
+}
+
+.play-host .text-pane {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 4px solid var(--grid-border);
+  background: #0b0c11;
+  color: var(--text);
+  overflow: auto;
+  padding: 18px 20px 24px;
+}
+
+.play-host .text-pane[hidden] {
+  display: none;
+}
+
+.play-host .text-pane-banner {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-title);
+  margin-bottom: 14px;
+}
+
+.play-host .text-pane-banner span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--text-dim);
+}
+
+.play-host .text-pane-section + .text-pane-section {
+  margin-top: 14px;
+}
+
+.play-host .text-pane-section h4 {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent, #9aa3ff);
+}
+
+.play-host .text-pane-section pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text);
+  /* Override Bulma's light pre background (#f5f5f5). */
+  background: #12141c;
+  border: 1px solid #2a2e3c;
+  border-radius: 8px;
+  padding: 10px 12px;
 }
 
 .play-host .fx-layer {
