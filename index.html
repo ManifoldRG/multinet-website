@@ -178,19 +178,13 @@
       .lp-btn { transition: background 0.16s ease; }
     }
 
-    /* ---------- failure reel ----------
-       The pills, the clip row and their brand-colour behaviour are shared
-       with the analysis page (r1-components.css). Only the framing of the
-       video differs here, because the hero crops it into a fixed box. */
+    /* ---------- R2 failure reel ---------- */
     .lp-reel__frame {
       border-radius: 14px; overflow: hidden; background: #0b0e13;
       box-shadow: 0 18px 40px rgba(12, 18, 28, 0.18);
       aspect-ratio: 16 / 10;
     }
-    .lp-reel__frame video { width: 100%; height: 100%; display: block; object-fit: contain; }
-    .lp-reel__cap {
-      text-align: center; font-size: 0.85rem; color: #8a90a0; margin: 0.6rem 0 0;
-    }
+    .lp-reel__frame img { width: 100%; height: 100%; display: block; object-fit: contain; }
     /* Tighter than the analysis page - this row sits in the hero, and now
        above the video rather than under it. */
     .r1-reel-models { gap: 0.45rem; margin: 0 0 0.4rem; }
@@ -732,15 +726,13 @@
           </div>
         </div>
 
-        <!-- Controls above the video, caption below: you choose what to watch
-             before it plays rather than discovering afterwards that you could. -->
+        <!-- Choose a model and representation for the R2 failure replay. -->
         <div class="lp-reel">
-          <div class="r1-reel-models" id="r1-reel-models"></div>
-          <div class="r1-reel-clips" id="r1-reel-clips"></div>
+          <div class="r1-reel-models" id="r2-reel-models"></div>
+          <div class="r1-reel-clips r2-reel-representations" id="r2-reel-representations"></div>
           <div class="lp-reel__frame">
-            <video id="r1-reel-video" autoplay loop muted playsinline preload="metadata"></video>
+            <img id="r2-reel-gif" alt="R2 model observation beside the human-readable 2D maze view">
           </div>
-          <p class="lp-reel__cap">A few examples of models failing the mazes</p>
         </div>
       </div>
     </div>
@@ -1172,7 +1164,7 @@
 <script src="static/js/play.js?v=p1c8"></script>
 <script src="static/js/mn-shell.js?v=r12"></script>
 <script src="static/js/v2_r2_findings.js?v=f8"></script>
-<script src="static/js/v2_r1_reel.js?v=r13"></script>
+<script src="static/js/v2_r2_reel.js?v=r1"></script>
 <script src="static/js/v2_r2_results_table.js?v=r2"></script>
 <script src="static/js/v2_r2_progress_grid.js?v=r4"></script>
 
