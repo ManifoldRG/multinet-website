@@ -71,8 +71,14 @@
   // Declared here rather than beside the banner because the nav tree below is
   // built at load time and would otherwise read it as undefined.
   var SIGNUP = "https://tally.so/r/7RGXaZ?utm_source=multinet-website&utm_medium=website&utm_campaign=multinet-v2-r1-astra-opus";
+  // The early preview's report and paper. They stay linked from its own page.
   var REPORT = "https://www.fig.inc/blog/multinet-v2-preview-astra-opus/";
   var PREPRINT = "https://arxiv.org/abs/2611.33162";
+  // The current release's paper, hosted on this site (not arXiv). TODO before
+  // launch: add the PDF at this path (also linked from index.html's hero,
+  // findings and footer).
+  var PAPER = url("static/pdfs/MultiNet_v2.0_First_Multi-domain_Projections.pdf");
+  var EARLY = url("static/pages/Multinetv2r1.html");
 
   // ---- The whole site, in one tree ----------------------------------------
   // This is the drawer. Everything the site has is reachable from here.
@@ -81,7 +87,8 @@
     {
       label: "Benchmark Releases", icon: "fas fa-microscope",
       children: [
-        { id: "v2r1", label: "2.0 Preview", icon: "fas fa-project-diagram", href: home() },
+        { id: "v2", label: "v2.0 First Multi-domain Projections", icon: "fas fa-project-diagram", href: home() },
+        { id: "v2r1", label: "v2.0 Early Preview", icon: "fas fa-chart-bar", href: EARLY },
         { id: "v1", label: "v1.0 - Generalist", icon: "fas fa-rocket", href: url("static/pages/Multinetv1.html") },
         { id: "v02", label: "v0.2 - Gameplay", icon: "fas fa-gamepad", href: url("static/pages/Multinetv02.html") },
         { id: "v01", label: "v0.1 - Robotics", icon: "fas fa-robot", href: url("static/pages/Multinetv01.html") }
@@ -102,8 +109,9 @@
         { label: "Model Adaptations", icon: "fas fa-microchip", href: GH_V1, external: true }
       ]
     },
-    { id: "report", label: "Technical Report", icon: "fas fa-book-open", href: REPORT },
-    { id: "preprint", label: "Paper", icon: "ai ai-arxiv", href: PREPRINT, external: true },
+    { id: "paper", label: "Paper", icon: "fas fa-file-pdf", href: PAPER, external: true },
+    { id: "report", label: "Early Preview Technical Report", icon: "fas fa-book-open", href: REPORT },
+    { id: "preprint", label: "Early Preview Paper", icon: "ai ai-arxiv", href: PREPRINT, external: true },
     { id: "play", label: "Play the Maze", icon: "fas fa-gamepad", href: home("#play-the-maze") },
     { id: "archive", label: "MultiNet v1.0", icon: "fas fa-archive", href: url("static/pages/archive.html") },
     // Same destination as the banner's call to action - one form, one place
@@ -119,8 +127,8 @@
     // One line, one ask. The research index and the mailto used to sit on a
     // second row, but both were routes to the same place as the form - three
     // ways to do one thing is how a banner ends up ignored.
-    html: 'Interested in evaluating your agent on long horizon tasks, or ' +
-          'collaborating on research? ' +
+    html: 'Interested in evaluating your model\'s cross-domain generalization ' +
+          'capability, or collaborating on research? ' +
           '<a class="cta-banner__signup" href="' + SIGNUP + '" ' +
           'target="_blank" rel="noopener noreferrer">Let\'s work together</a>'
   };
@@ -206,15 +214,26 @@
   // keys in the corner shouted louder than the page they sit above. One quiet
   // track with a pill that slides to whatever you are pointing at says the
   // same thing without competing with the content.
-  var SHORTCUTS = [
-    { id: "play", label: "Play the maze", href: home("#play-the-maze"), icon: "fas fa-gamepad" },
-    { id: "report", label: "Technical report", href: REPORT, icon: "fas fa-book-open", short: "Report" },
-    { id: "preprint", label: "Paper", href: PREPRINT, icon: "ai ai-arxiv", external: true },
-    { id: "archive", label: "MultiNet v1.0", href: url("static/pages/archive.html"),
-      icon: "fas fa-archive", short: "v1.0" }
-  ];
+  //
+  // The early preview keeps its own report and paper in the bar when you are
+  // reading it; everywhere else the bar points at the current release's paper.
+  function shortcutsFor(current) {
+    var early = current === "v2r1";
+    return [
+      { id: "play", label: "Play the maze", href: home("#play-the-maze"), icon: "fas fa-gamepad", short: "Play" },
+      early
+        ? { id: "report", label: "Technical report", href: REPORT, icon: "fas fa-book-open", short: "Report" }
+        : null,
+      { id: early ? "preprint" : "paper", label: "Paper", href: early ? PREPRINT : PAPER,
+        icon: early ? "ai ai-arxiv" : "fas fa-file-pdf", external: true },
+      { id: "v2r1", label: "v2.0 Early Preview", href: EARLY, icon: "fas fa-history", short: "Early Preview" },
+      { id: "archive", label: "MultiNet v1.0", href: url("static/pages/archive.html"),
+        icon: "fas fa-archive", short: "v1.0" }
+    ].filter(Boolean);
+  }
 
   function shortcutsHtml(current) {
+    var SHORTCUTS = shortcutsFor(current);
     // The pill rests on the entry matching the page you are on, so the bar
     // shows where you are as well as where you can go.
     var items = SHORTCUTS.map(function (s) {
@@ -313,7 +332,7 @@
   // have happened since. Every page that is not the current release carries
   // this, including archive.html - despite its title, its content is the old
   // MultiNet landing page rather than an index.
-  var SUPERSEDED = ["v01", "v02", "v1", "about", "archive"];
+  var SUPERSEDED = ["v2r1", "v01", "v02", "v1", "about", "archive"];
 
   function buildStale(current) {
     if (SUPERSEDED.indexOf(current) === -1) return "";
