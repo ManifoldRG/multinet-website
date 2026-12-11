@@ -149,7 +149,13 @@
 .r2-env-portal-demo, .r2-env-death-demo, .r2-env-freeze-demo, .r2-env-rotate-demo { display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; min-height: 3.5rem; color: #29374b; font-size: 0.7rem; font-weight: 700; text-align: center; }
 .r2-env-portal-symbol { display: block; width: 2rem; height: 2rem; border: 4px solid #7626c8; border-radius: 50%; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px #7626c8; }
 .r2-env-portal-demo > i { position: relative; flex: 1; border-top: 2px dashed #7626c8; }
-.r2-env-portal-demo > i::after { position: absolute; right: 0; top: -0.35rem; content: "›"; color: #7626c8; font-size: 1rem; }
+/* Arrowhead drawn as a chevron centred on the dashed line (a "›" glyph sat
+   below it: a text glyph's box is not centred on its stroke). */
+.r2-env-portal-demo > i::after {
+  content: ""; position: absolute; right: 1px; top: -6px;
+  width: 8px; height: 8px; border-top: 2px solid #7626c8; border-right: 2px solid #7626c8;
+  transform: rotate(45deg);
+}
 .r2-env-agent-symbol { display: grid; min-width: 1.5rem; place-items: center; color: #e53935; font-size: 1.4rem; }
 .r2-env-agent-symbol small { color: #64748b; font-size: 0.48rem; }
 .r2-env-death-symbol { display: grid; width: 2rem; height: 2rem; place-items: center; border: 2px solid #7a1212; border-radius: 50%; background: #7a1212; color: #fff; font-size: 1rem; }
@@ -174,9 +180,6 @@
 .r2-env-rotating:hover .r2-env-rotor.is-south, .r2-env-rotating:focus-visible .r2-env-rotor.is-south { transform: rotate(180deg); }
 .r2-env-rotating:hover .r2-env-rotor.is-west, .r2-env-rotating:focus-visible .r2-env-rotor.is-west { transform: rotate(270deg); }
 .r2-env-rotate-demo i { color: #d36b00; font-size: 0.6rem; font-style: normal; }
-.r2-env-combinations { display: grid; grid-template-columns: 1.2fr repeat(4, 1fr); gap: 0.5rem; align-items: center; margin-top: 0.8rem; padding: 0.7rem; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fbff; color: #526176; text-align: center; font-size: 0.7rem; }
-.r2-env-combinations strong { color: #273449; font-size: 0.9rem; }
-.r2-env-combinations b { display: block; color: #2463a8; font-size: 1.15rem; }
 .r2-env-representations { display: grid; grid-auto-rows: 26rem; gap: 0.5rem; align-items: stretch; }
 .r2-env-representations-visual { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .r2-env-representations-text { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -211,9 +214,7 @@
   .r2-env-base { grid-template-columns: 1fr; }
   .r2-env-mechanisms, .r2-env-representations-text { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .r2-env-representations-visual { grid-template-columns: 1fr; }
-  .r2-env-combinations { grid-template-columns: repeat(2, 1fr); }
-  .r2-env-combinations strong { grid-column: 1 / -1; }
-  .r2-env-representations { grid-auto-rows: 24rem; }
+      .r2-env-representations { grid-auto-rows: 24rem; }
   .r2-env-representations pre { font-size: 0.58rem; }
   .r2-rep-ascii pre { font-size: 0.4rem; }
   .r2-rep-json pre { font-size: 0.5rem; }
@@ -223,4 +224,113 @@
   .r2-env-base-card, .r2-env-card, .r2-env-rotor, .r2-2d-frame, .r2-3d-views img { transition: none; }
   .r2-env-base-card:hover, .r2-env-base-card:focus-visible, .r2-env-card:hover, .r2-env-card:focus-visible, .r2-rep-2d:hover .r2-2d-frame, .r2-rep-3d:hover .r2-3d-views img { transform: none; }
   .r2-env-frozen:hover .r2-env-ticks i, .r2-env-frozen:focus-visible .r2-env-ticks i { animation: none; }
+}
+
+/* ============================================================
+   Results cards that flip (v2_r2_results_cards.js)
+   Each face is styled like the early preview's .r1-rc card; the
+   two faces share one grid cell so the card is as tall as the
+   taller face and nothing jumps when it turns over.
+   ============================================================ */
+.r2-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+@media screen and (max-width: 900px) { .r2-results { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; } }
+
+.r2-rc { perspective: 1600px; cursor: pointer; border-radius: 14px; }
+.r2-rc:focus-visible { outline: 2px solid var(--c); outline-offset: 4px; }
+.r2-rc__inner {
+  display: grid; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.r2-rc.is-flipped .r2-rc__inner { transform: rotateY(180deg); }
+@media (hover: hover) { .r2-rc:hover .r2-rc__inner { transform: rotateY(180deg); } }
+
+.r2-rc__face {
+  grid-area: 1 / 1;
+  display: flex; flex-direction: column;
+  border: 1px solid #e8ebee; border-radius: 14px;
+  background: #fff; overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.r2-rc__face--back { transform: rotateY(180deg); }
+.r2-rc:hover .r2-rc__face, .r2-rc.is-flipped .r2-rc__face {
+  border-color: color-mix(in srgb, var(--c) 32%, transparent);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--c) 14%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .r2-rc__inner { transition: none; transform: none !important; }
+  .r2-rc__face { backface-visibility: visible; transition: opacity 0.2s ease; }
+  .r2-rc__face--back { transform: none; opacity: 0; }
+  .r2-rc.is-flipped .r2-rc__face--front { opacity: 0; }
+  .r2-rc.is-flipped .r2-rc__face--back { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+  .r2-rc:hover .r2-rc__face--front { opacity: 0; }
+  .r2-rc:hover .r2-rc__face--back { opacity: 1; }
+}
+
+/* front */
+.r2-rc__body { padding: 0.2rem 1.15rem 0.6rem; }
+.r2-rc__group { padding: 0.55rem 0 0.35rem; border-top: 1px solid #f1f5f9; }
+.r2-rc__glabel {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 0.35rem;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #94a3b8;
+}
+.r2-rc__glabel b { font-size: 0.8rem; letter-spacing: 0; color: #475569; font-variant-numeric: tabular-nums; }
+.r2-rc__row {
+  display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 2.9rem;
+  align-items: center; gap: 0.55rem; padding: 0.22rem 0;
+}
+.r2-rc__iface { font-size: 0.78rem; font-weight: 600; color: #475569; white-space: nowrap; }
+.r2-rc__dots { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 2px; }
+.r2-rc__dots i { display: block; aspect-ratio: 1; border-radius: 2px; background: #eef2f6; }
+.r2-rc__dots i.on { background: color-mix(in srgb, var(--c) 78%, #fff); }
+.r2-rc__num {
+  text-align: right; font-size: 0.9rem; font-weight: 700; color: #1e293b; font-variant-numeric: tabular-nums;
+}
+.r2-rc__num small { font-size: 0.72rem; font-weight: 500; color: #94a3b8; }
+.r2-rc__row.is-zero .r2-rc__num { color: #D35400; }
+
+.r2-rc__hint { margin-top: auto; }
+.r2-rc__hint i { margin-right: 0.3em; }
+.r2-rc__hint-tap { display: none; }
+@media (hover: none) { .r2-rc__hint-hover { display: none; } .r2-rc__hint-tap { display: inline; } }
+
+/* back */
+.r2-rc__table {
+  width: calc(100% - 2.3rem); margin: 0.75rem 1.15rem 0;
+  border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums;
+  /* Fixed layout: every number column is the same width, so each header sits
+     squarely over its own column whatever the label length. */
+  table-layout: fixed;
+}
+.r2-rc__table col.r2-rc__col-label { width: 37%; }
+.r2-rc__table th, .r2-rc__table td { padding: 0.5rem 0.25rem; border-bottom: 1px solid #f1f5f9; }
+.r2-rc__table thead th {
+  font-size: 0.66rem; font-weight: 700; color: #64748b; text-align: center; line-height: 1.25; vertical-align: bottom;
+}
+.r2-rc__table thead .r1-rc__what { display: block; width: 100%; margin: 0; padding: 0; text-align: center; }
+.r2-rc__table tbody th { text-align: left; font-weight: 600; color: #475569; white-space: nowrap; }
+.r2-rc__table td { text-align: center; font-weight: 700; color: #1e293b; }
+.r2-rc__table tbody tr:nth-child(3) > * { border-bottom-color: #dbe2ea; }
+.r2-rc__table tr.is-zero td.r2-rc__prog { color: #D35400; }
+.r2-rc__totals {
+  padding: 0.8rem 1.15rem 0.9rem; text-align: center; font-size: 0.8rem; color: #475569;
+}
+
+/* Per-maze grid (v2_r2_progress_grid.js): the representation keys sit
+   centred above the grid, with one sentence saying what to see. */
+.r2-eg__buttons { justify-content: center; margin: 0.4rem 0 1rem; }
+.r2-eg__note {
+  max-width: 70ch; min-height: 3em; margin: 0 auto 1.2rem;
+  text-align: center; font-size: 0.92rem; line-height: 1.55; color: #334155;
+}
+#r2-eg-panel .r1-eg__row { height: 40px; }
+#r2-eg-panel .r1-eg__strip { height: 9px; }
+#r2-eg-panel .r1-eg__axis { height: 34px; }
+@media screen and (max-width: 760px) {
+  #r2-eg-panel { overflow-x: auto; }
+  #r2-eg-panel .r1-eg { min-width: 560px; }
 }

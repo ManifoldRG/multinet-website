@@ -1,0 +1,258 @@
+{
+ "_source": "MultiNet 2.0 Preview paper draft, Tables 3 and 5 (Dec 2026). ratio = pooled actions / BFS-optimal actions over solved episodes; tokensPerStep = output tokens (incl. reasoning) / actions; costUsd = estimated API spend for the 15 episodes. | progress/steps/tokensPerNewTile/noEffectRate: early-preview definitions (progress and steps per-episode means from v2_r2_progress.json; tokens per new tile = pooled output tokens / unique tiles reached; no-effect = pooled BLOCKED+WRONG_DONE+NOTHING events / moves), computed from the run logs in Multinet-v2-results r2-20261025 and r2-mech15-3d-20261023.",
+ "interfaces": [
+  {
+   "id": "coords",
+   "label": "Coordinates",
+   "kind": "text"
+  },
+  {
+   "id": "ascii",
+   "label": "ASCII",
+   "kind": "text"
+  },
+  {
+   "id": "json",
+   "label": "JSON",
+   "kind": "text"
+  },
+  {
+   "id": "2d",
+   "label": "2D image",
+   "kind": "image"
+  },
+  {
+   "id": "3d",
+   "label": "3D view + map",
+   "kind": "image"
+  }
+ ],
+ "mazesPerInterface": 15,
+ "models": [
+  {
+   "name": "GPT-6 Astra",
+   "results": {
+    "coords": {
+     "solved": 15,
+     "ratio": 1.14,
+     "stalls": 0,
+     "caps": 0,
+     "nearStall": 1,
+     "outputM": 0.34,
+     "tokensPerStep": 193,
+     "costUsd": 13.93,
+     "progress": 1.0,
+     "steps": 116.7,
+     "tokensPerNewTile": 323,
+     "noEffectRate": 0.01
+    },
+    "ascii": {
+     "solved": 15,
+     "ratio": 1.12,
+     "stalls": 0,
+     "caps": 0,
+     "nearStall": 0,
+     "outputM": 0.2,
+     "tokensPerStep": 119,
+     "costUsd": 55.63,
+     "progress": 1.0,
+     "steps": 114.0,
+     "tokensPerNewTile": 193,
+     "noEffectRate": 0.023
+    },
+    "json": {
+     "solved": 15,
+     "ratio": 1.03,
+     "stalls": 0,
+     "caps": 0,
+     "nearStall": 0,
+     "outputM": 0.19,
+     "tokensPerStep": 121,
+     "costUsd": 40.4,
+     "progress": 1.0,
+     "steps": 105.1,
+     "tokensPerNewTile": 195,
+     "noEffectRate": 0.01
+    },
+    "2d": {
+     "solved": 12,
+     "ratio": 1.4,
+     "stalls": 3,
+     "caps": 0,
+     "nearStall": 2,
+     "outputM": 1.22,
+     "tokensPerStep": 677,
+     "costUsd": 80.12,
+     "progress": 0.847,
+     "steps": 125.1,
+     "tokensPerNewTile": 1334,
+     "noEffectRate": 0.021
+    },
+    "3d": {
+     "solved": 15,
+     "ratio": 1.1,
+     "stalls": 0,
+     "caps": 0,
+     "nearStall": 0,
+     "outputM": 0.61,
+     "tokensPerStep": 377,
+     "costUsd": 51.97,
+     "progress": 1.0,
+     "steps": 112.5,
+     "tokensPerNewTile": 592,
+     "noEffectRate": 0.015
+    }
+   }
+  },
+  {
+   "name": "Claude Opus 5.5",
+   "results": {
+    "coords": {
+     "solved": 15,
+     "ratio": 1.09,
+     "stalls": 0,
+     "caps": 0,
+     "nearStall": 0,
+     "outputM": 3.03,
+     "tokensPerStep": 1816,
+     "costUsd": 33.11,
+     "progress": 1.0,
+     "steps": 111.3,
+     "tokensPerNewTile": 3039,
+     "noEffectRate": 0.018
+    },
+    "ascii": {
+     "solved": 15,
+     "ratio": 1.08,
+     "stalls": 0,
+     "caps": 0,
+     "nearStall": 0,
+     "outputM": 2.09,
+     "tokensPerStep": 1260,
+     "costUsd": 69.73,
+     "progress": 1.0,
+     "steps": 110.5,
+     "tokensPerNewTile": 2110,
+     "noEffectRate": 0.022
+    },
+    "json": {
+     "solved": 15,
+     "ratio": 1.06,
+     "stalls": 0,
+     "caps": 0,
+     "nearStall": 0,
+     "outputM": 2.71,
+     "tokensPerStep": 1677,
+     "costUsd": 78.97,
+     "progress": 1.0,
+     "steps": 107.9,
+     "tokensPerNewTile": 2758,
+     "noEffectRate": 0.015
+    },
+    "2d": {
+     "solved": 11,
+     "ratio": 1.6,
+     "stalls": 4,
+     "caps": 0,
+     "nearStall": 0,
+     "outputM": 6.65,
+     "tokensPerStep": 3259,
+     "costUsd": 100.13,
+     "progress": 0.879,
+     "steps": 145.1,
+     "tokensPerNewTile": 6222,
+     "noEffectRate": 0.06
+    },
+    "3d": {
+     "solved": 15,
+     "ratio": 1.44,
+     "stalls": 0,
+     "caps": 0,
+     "nearStall": 10,
+     "outputM": 12.76,
+     "tokensPerStep": 5592,
+     "costUsd": 189.75,
+     "progress": 1.0,
+     "steps": 147.1,
+     "tokensPerNewTile": 12450,
+     "noEffectRate": 0.033
+    }
+   }
+  },
+  {
+   "name": "Kimi K3",
+   "results": {
+    "coords": {
+     "solved": 13,
+     "ratio": 1.19,
+     "stalls": 2,
+     "caps": 0,
+     "nearStall": 1,
+     "outputM": 17.83,
+     "tokensPerStep": 9764,
+     "costUsd": 273.5,
+     "progress": 0.929,
+     "steps": 121.7,
+     "tokensPerNewTile": 18287,
+     "noEffectRate": 0.009
+    },
+    "ascii": {
+     "solved": 14,
+     "ratio": 1.09,
+     "stalls": 1,
+     "caps": 0,
+     "nearStall": 1,
+     "outputM": 16.96,
+     "tokensPerStep": 10016,
+     "costUsd": 292.74,
+     "progress": 0.978,
+     "steps": 112.9,
+     "tokensPerNewTile": 17500,
+     "noEffectRate": 0.018
+    },
+    "json": {
+     "solved": 15,
+     "ratio": 1.09,
+     "stalls": 0,
+     "caps": 0,
+     "nearStall": 0,
+     "outputM": 14.0,
+     "tokensPerStep": 8400,
+     "costUsd": 238.1,
+     "progress": 1.0,
+     "steps": 111.1,
+     "tokensPerNewTile": 14245,
+     "noEffectRate": 0.01
+    },
+    "2d": {
+     "solved": 0,
+     "ratio": null,
+     "stalls": 14,
+     "caps": 1,
+     "nearStall": 0,
+     "outputM": 19.57,
+     "tokensPerStep": 12438,
+     "costUsd": 311.26,
+     "progress": 0.275,
+     "steps": 104.6,
+     "tokensPerNewTile": 38824,
+     "noEffectRate": 0.135
+    },
+    "3d": {
+     "solved": 0,
+     "ratio": null,
+     "stalls": 15,
+     "caps": 0,
+     "nearStall": 0,
+     "outputM": 12.49,
+     "tokensPerStep": 12145,
+     "costUsd": 196.15,
+     "progress": 0.139,
+     "steps": 69.3,
+     "tokensPerNewTile": 46243,
+     "noEffectRate": 0.01
+    }
+   }
+  }
+ ]
+}

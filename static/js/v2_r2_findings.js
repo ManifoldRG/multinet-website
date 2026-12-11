@@ -2,10 +2,18 @@
   "use strict";
 
   var tabs = [
-    { label: "Interface efficiency", title: "The observation format changes both efficiency and reliability", copy: "Across models, the text interfaces generally produce paths closer to the BFS baseline. Visual runs show larger detours and more incomplete episodes as mechanisms combine.", view: "performance" },
-    { label: "Switch activation on visual domain", title: "Reaching a switch does not ensure it gets activated", copy: "Astra usually toggles a switch soon after reaching it. Opus is less consistent, while Kimi does not activate switches in the visual runs.", view: "switch" },
-    { label: "Kimi failures", title: "Kimi fails in different ways in 2D and 3D", copy: "In 2D, Kimi repeatedly bumps into walls and cycles through portals. In 3D, it repeats corridor routes and backtracks, with recurring encounters on frozen tiles.", view: "recurrent" },
-    { label: "Planning on NL domain", title: "Models bypass portals and take longer routes", copy: "On NL inputs, models often avoid portal shortcuts. They spend extra steps collecting keys and opening gates, while frozen tiles can leave them stuck in repeated movement.", view: "mechanisms" }
+    { label: "Moves vs shortest", title: "The same mazes take more moves from images than from text",
+      copy: "On the mazes they solve, the three models need 1.03 to 1.19 times the moves of the shortest solution when the maze is given as text. From a 2D image, Claude Opus 5.5 needs 1.60 times and GPT-6 Astra 1.40 times; from the 3D view, 1.44 and 1.10. Kimi K3 solves no maze from an image.",
+      view: "performance" },
+    { label: "Switch activation", title: "Reaching the switch is not the same as using it",
+      copy: "Every maze has a gate that opens only when its switch is toggled while standing on it. From images, GPT-6 Astra toggles the switch within one or two moves of reaching it. Claude Opus 5.5 reaches the switch in all four of its failed 2D episodes without toggling it, and tries to toggle the closed gate directly 39 times. In 3D it first walks away from the switch on all 11 routes that use it, and once takes 148 moves to toggle it. Kimi K3 never activates a switch from an image.",
+      view: "switch" },
+    { label: "Kimi K3 from images", title: "Kimi K3 gets stuck in loops, in different ways in 2D and 3D",
+      copy: "Kimi K3 solves 42 of 45 mazes from text and none from images. In 2D it opens the red door on five mazes, but walks into walls 178 times and loops through corridors and portals. In 3D it never picks up a key, opens a door or reaches a switch, and shuttles back and forth along the same corridors. The loops usually follow an earlier mistake rather than causing the failure.",
+      view: "recurrent" },
+    { label: "Route choice", title: "From text, models do not always take the shortest route",
+      copy: "In mazes with portals, the shortest solution can skip part of the key-door chain, and models sometimes take the long way instead. On the portals + death + frozen maze the shortest solution skips both doors and takes 81 moves; from ASCII, Claude Opus 5.5 opens one door anyway and takes 93, and GPT-6 Astra opens both and takes 143. On the portals + frozen maze, all three models finish in 95 moves from JSON, but GPT-6 Astra takes 168 and Kimi K3 233 from coordinates.",
+      view: "mechanisms" }
   ];
   var heatCols = ["Shuttling", "Turn-backs", "Wall bumps", "Key / door", "Switch / gate", "Death landings", "Frozen tiles", "Portal loops", "Rotator rides"];
 
@@ -45,7 +53,7 @@
   function renderPerformance(data, modelIndex) {
     var model = data.performance.models[modelIndex];
     var colors = ["#edf5fb", "#c7dff0", "#75acd0", "#2463a8"];
-    var headers = data.performance.interfaces.map(function (x) { return x === "NL" ? "Coords" : x; });
+    var headers = data.performance.interfaces.map(function (x) { return { NL: "Coordinates", "2D": "2D image", "3D": "3D view + map" }[x] || x; });
     var rows = model.cells.map(function (cells) {
       var tiles = cells.map(function (c) {
         var bucket = c.ratio < 1.2 ? 0 : c.ratio < 1.5 ? 1 : c.ratio < 2 ? 2 : 3;
@@ -56,7 +64,7 @@
       }).join("");
       return '<div class="r2-heatmap-row"><span class="r2-heat-row-label">' + cells[0].mazeLabel + "</span>" + tiles + "</div>";
     });
-    return '<div class="r2-finding-model-name" style="--model:' + model.color + '">' + model.label + "</div>" + heatmap(headers, rows) + legend([[colors[0], "≤1.2× BFS"], [colors[1], "1.2–1.5×"], [colors[2], "1.5–2×"], [colors[3], ">2×"], ["#e8ebef", "Unsolved"]]);
+    return '<div class="r2-finding-model-name" style="--model:' + model.color + '">' + model.label + "</div>" + heatmap(headers, rows) + legend([[colors[0], "≤1.2× shortest"], [colors[1], "1.2–1.5×"], [colors[2], "1.5–2×"], [colors[3], ">2×"], ["#e8ebef", "Unsolved"]]);
   }
 
   function renderSwitch(data, mode) {
@@ -116,7 +124,7 @@
       }).join("");
       return '<div class="r2-heatmap-row"><span class="r2-heat-row-label">' + m.label + "</span>" + tiles + "</div>";
     });
-    return '<div class="r2-finding-model-name" style="--model:' + model.color + '">' + model.label + "</div>" + heatmap(data.mechanisms.columns.map(function (c) { return c.label; }), rows) + legend([["#b9d9ef", "More actions than BFS"], ["#f5d5cc", "Fewer actions than BFS"], ["#f8fafc", "No difference"]]);
+    return '<div class="r2-finding-model-name" style="--model:' + model.color + '">' + model.label + "</div>" + heatmap(data.mechanisms.columns.map(function (c) { return c.label; }), rows) + legend([["#b9d9ef", "More moves than the shortest solution"], ["#f5d5cc", "Fewer moves than the shortest solution"], ["#f8fafc", "No difference"]]);
   }
 
   function init(data) {
@@ -155,5 +163,15 @@
     select(0);
   }
 
-  fetch("static/data/r2_findings.json?v=f8").then(function (r) { return r.json(); }).then(init);
+  // One palette across the page: the brand colours the results cards and the
+  // reel use.
+  var BRAND = { "Claude Opus 5.5": "#9C4A2F", "GPT-6 Astra": "#10A37F", "Kimi K3": "#1f1f1f" };
+  function brand(data) {
+    Object.keys(data).forEach(function (k) {
+      var models = data[k] && data[k].models;
+      if (Array.isArray(models)) models.forEach(function (m) { if (m && BRAND[m.label]) m.color = BRAND[m.label]; });
+    });
+    return data;
+  }
+  fetch("static/data/r2_findings.json?v=f8").then(function (r) { return r.json(); }).then(brand).then(init);
 })();

@@ -22,7 +22,7 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MultiNet 2.0 Preview: Interactive 2D Mazes">
+  <meta name="description" content="MultiNet v2.0 First Multi-domain Projections: frontier models play the same mazes as text, 2D images and a 3D world. They solve 132 of 135 runs from text but only 53 of 90 from images.">
   <!-- Share cards: the logo and the name, nothing else. og:description and
        twitter:description are present but empty on purpose - omitting them
        makes scrapers fall back to <meta name="description">, which we keep
@@ -42,9 +42,9 @@
   <meta name="twitter:title" content="MultiNet">
   <meta name="twitter:description" content="">
   <meta name="twitter:image" content="https://multinet.ai/static/images/multinet_logo_square_copy.jpg">
-  <meta name="keywords" content="Agentic Benchmark, Long-Horizon Action, Causal Reasoning, Interactive 2D Mazes, Living Benchmark, Agentic Behavior, MultiNet">
+  <meta name="keywords" content="Agentic Benchmark, Long-Horizon Action, Cross-Domain Generalization, Multi-Domain Mazes, Interactive Environments, Living Benchmark, Agentic Behavior, MultiNet">
 
-  <title>MultiNet 2.0 Preview: Goal Progress Decays with Task Horizon for Frontier VLMs in Interactive 2D Environments</title>
+  <title>MultiNet v2.0 First Multi-domain Projections: Frontier Reasoning Agents Don't Generalize Across Multi-Domain Mazes</title>
 
   <link rel="icon" type="image/x-icon" href="static/images/multinet_logo_square.png">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
@@ -56,7 +56,7 @@
   <link rel="stylesheet" href="static/css/index.css">
   <link rel="stylesheet" href="static/css/mn-shared.css?v=r11">
   <link rel="stylesheet" href="static/css/r1-components.css?v=r11">
-  <link rel="stylesheet" href="static/css/r2-results.css?v=r22">
+  <link rel="stylesheet" href="static/css/r2-results.css?v=r24">
   <link rel="stylesheet" href="static/css/play.css?v=p1c9">
 
   <script defer src="static/js/fontawesome.all.min.js"></script>
@@ -67,7 +67,7 @@
 
        Everything here is sized for a visitor who scrolls once and
        leaves. The claim, the evidence and a thing to touch come
-       first; the full argument lives on the R1 analysis page.
+       first; the full argument lives in the paper.
        ============================================================ */
 
     .lp-wrap { max-width: 1060px; margin: 0 auto; padding: 0 1.5rem; }
@@ -178,13 +178,23 @@
       .lp-btn { transition: background 0.16s ease; }
     }
 
-    /* ---------- R2 failure reel ---------- */
+    /* ---------- replay reel ---------- */
     .lp-reel__frame {
       border-radius: 14px; overflow: hidden; background: #0b0e13;
       box-shadow: 0 18px 40px rgba(12, 18, 28, 0.18);
       aspect-ratio: 16 / 10;
     }
-    .lp-reel__frame img { width: 100%; height: 100%; display: block; object-fit: contain; }
+    .lp-reel__frame img, .lp-reel__frame video { width: 100%; height: 100%; display: block; object-fit: contain; }
+    /* Representation keys above the game: the replay's keys, in the site blue. */
+    .play-modes { --brand: #005A9C; margin: 0 0 0.9rem; }
+    .play-modes[hidden] { display: none; }
+    .play-modes .r1-reel-clip:disabled { opacity: 0.45; cursor: not-allowed; }
+    .play-host .start-map { margin: 0.4rem 0 0.8rem; }
+    .play-host .start-map[hidden] { display: none; }
+    .play-host .start-map img { width: 100%; display: block; border-radius: 6px; image-rendering: pixelated; }
+    .lp-reel__cap {
+      text-align: center; font-size: 0.85rem; color: #8a90a0; margin: 0.6rem 0 0;
+    }
     /* Tighter than the analysis page - this row sits in the hero, and now
        above the video rather than under it. */
     .r1-reel-models { gap: 0.45rem; margin: 0 0 0.4rem; }
@@ -331,7 +341,7 @@
     }
     .lp-prop p { font-size: 0.86rem; line-height: 1.55; color: #4a5160; margin: 0; }
 
-    /* ---------- R2 findings tabs ---------- */
+    /* ---------- findings tabs ---------- */
     .r1-tabs {
       display: flex; justify-content: center; gap: 0.6rem;
       flex-wrap: wrap; margin-bottom: 1.6rem;
@@ -700,15 +710,16 @@
     <div class="lp-wrap">
       <div class="lp-hero__grid">
         <div>
-          <p class="lp-eyebrow">MultiNet 2.0 Preview: Interactive 2D Mazes</p>
-          <h1>Frontier Reasoning Agents fail on Interactive 2D Mazes</h1>
+          <p class="lp-eyebrow">MultiNet v2.0 · First Multi-domain Projections</p>
+          <h1>Frontier Reasoning Agents don't generalize across Multi-Domain Mazes</h1>
           <!-- The eyebrow names the release; the headline says what it is about;
                the result goes below, mazes first so there is no doubt what the
                models were measured on. -->
           <p class="lp-hero__lead">
-            We put 5 highly capable models in 50 simple 2-dimensional mazes each. GPT-6 Astra,
-            Claude Opus 5.5, Claude Opus 4.8, Kimi K2.6, and Qwen 3.6-27B together solved just 24 out
-            of 250 maze runs, and 38 out of the 50 mazes were not solved by any model.
+            We put 3 frontier models in the same 15 mazes, shown five different ways: as coordinates,
+            ASCII, JSON, a 2D image and a 3D first-person view. GPT-6 Astra, Claude Opus 5.5 and Kimi K3
+            together solved 132 of 135 runs from text, but only 53 of 90 from images - and Kimi K3 did not
+            solve a single maze from an image.
           </p>
           <div class="lp-cta-row">
             <a class="lp-btn" href="#results">
@@ -717,22 +728,23 @@
             <a class="lp-btn" href="#play-the-maze">
               <i class="fas fa-gamepad"></i> Play a maze
             </a>
-            <a class="lp-btn" href="https://www.fig.inc/blog/multinet-v2-preview-astra-opus/" target="_blank" rel="noopener noreferrer">
-              <i class="fas fa-book-open"></i> Technical report
-            </a>
-            <a class="lp-btn" href="https://arxiv.org/abs/2611.33162" target="_blank" rel="noopener noreferrer">
-              <i class="ai ai-arxiv"></i> Paper
+            <!-- TODO before launch: the new paper's arXiv link (also in the
+                 Findings section and the footer, and PAPER in mn-shell.js). -->
+            <a class="lp-btn" href="static/pdfs/MultiNet_v2.0_First_Multi-domain_Projections.pdf" target="_blank" rel="noopener">
+              <i class="fas fa-file-pdf"></i> Paper
             </a>
           </div>
         </div>
 
-        <!-- Choose a model and representation for the R2 failure replay. -->
+        <!-- Choose a model and a representation; caption below, as on the
+             early preview's page. -->
         <div class="lp-reel">
           <div class="r1-reel-models" id="r2-reel-models"></div>
           <div class="r1-reel-clips r2-reel-representations" id="r2-reel-representations"></div>
           <div class="lp-reel__frame">
-            <img id="r2-reel-gif" alt="R2 model observation beside the human-readable 2D maze view">
+            <video id="r2-reel-video" autoplay loop muted playsinline preload="metadata"></video>
           </div>
+          <p class="lp-reel__cap">Each model on the same mazes, from text and from images</p>
         </div>
       </div>
     </div>
@@ -817,7 +829,7 @@
             <li class="lp-rail__item">
               <a class="lp-rail__link" href="https://www.fig.inc/blog/multinet-v2-preview/" target="_blank" rel="noopener noreferrer">
                 <span class="lp-rail__mark" aria-hidden="true">🧩</span>
-                <span class="lp-rail__when">2.0 Preview</span>
+                <span class="lp-rail__when">v2.0 Early Preview</span>
                 <span class="lp-rail__date">August 2026</span>
                 <span class="lp-rail__what">Agentic maze tasks</span>
               </a>
@@ -830,12 +842,20 @@
                 <span class="lp-rail__what">VLM4RWD workshop</span>
               </a>
             </li>
-            <li class="lp-rail__item is-current">
-              <a class="lp-rail__link" href="https://www.fig.inc/blog/multinet-v2-preview-astra-opus/" target="_blank" rel="noopener noreferrer">
+            <li class="lp-rail__item">
+              <a class="lp-rail__link" href="static/pages/Multinetv2r1.html">
                 <span class="lp-rail__mark" aria-hidden="true">🔬</span>
-                <span class="lp-rail__when">2.0 Preview Addendum</span>
+                <span class="lp-rail__when">v2.0 Early Preview Addendum</span>
                 <span class="lp-rail__date">October 2026</span>
                 <span class="lp-rail__what">GPT-6 Astra and Claude Opus 5.5</span>
+              </a>
+            </li>
+            <li class="lp-rail__item is-current">
+              <a class="lp-rail__link" href="#results">
+                <span class="lp-rail__mark" aria-hidden="true">🌐</span>
+                <span class="lp-rail__when">v2.0 First Multi-domain Projections</span>
+                <span class="lp-rail__date">December 2026</span>
+                <span class="lp-rail__what">Same mazes as text, 2D and 3D</span>
               </a>
             </li>
         </ol>
@@ -843,109 +863,46 @@
     </div>
   </section>
 
-  <!-- ==================== WHY MAZES ==================== -->
-  <section class="lp-section">
-    <div class="lp-wrap lp-wrap--wide">
-      <h2 class="lp-h2">The Evaluation Environment</h2>
-
-      <section class="r2-env-subsection" aria-labelledby="r2-representations-heading">
-        <h3 class="r2-env-title" id="r2-representations-heading">Maze representations</h3>
-        <h4 class="r2-env-label">Visual</h4>
-        <div class="r2-env-representations r2-env-representations-visual">
-          <article class="r2-env-card r2-rep-2d" tabindex="0">
-            <h4>2D</h4>
-            <img class="r2-2d-frame" src="static/images/r2/maze-2d-palette.png?v=site1" alt="R2 2D maze frame recolored in the website palette, preserving the original tile and mechanism positions" loading="lazy" decoding="async">
-            <div class="r2-2d-legend"><span><i class="is-agent">▶</i>Agent</span><span><i class="is-keys">◆</i>Keys / doors</span><span><i class="is-switch">●</i>Switch / gate</span><span><i class="is-portal">◎</i>Portals</span><span><i class="is-death">☠</i>Death</span><span><i class="is-frozen">••</i>Frozen</span><span><i class="is-rotator">▶</i>Rotators</span></div>
-          </article>
-          <article class="r2-env-card r2-rep-3d" tabindex="0">
-            <h4>3D</h4>
-            <div class="r2-3d-views">
-              <figure><img src="static/images/r2/maze-3d-map-palette.png?v=site1" alt="R2 3D start map recolored in the website palette, preserving the original maze and mechanism positions" loading="lazy" decoding="async"><figcaption>Start map</figcaption></figure>
-              <figure><img src="static/images/r2/maze-3d-view-palette.png?v=site1" alt="R2 3D egocentric view recolored in the website palette" loading="lazy" decoding="async"><figcaption>Egocentric view</figcaption></figure>
-            </div>
-          </article>
-        </div>
-        <h4 class="r2-env-label">Text</h4>
-        <div class="r2-env-representations r2-env-representations-text">
-          <article class="r2-env-card r2-rep-coords" tabindex="0">
-            <h4>Coords</h4>
-            <pre>You are at (1, 1) facing EAST.&#10;Your inventory: empty.&#10;Moves remaining: 225.&#10;Moves remaining until stall: 30. If you make no progress and there is no state change in the environment for that many steps, the episode will be terminated due to a stall.&#10;&#10;Map contents as of this step:&#10;There is a red key at (7, 7).&#10;There is a blue key at (13, 7).&#10;There is a locked red door at (9, 1).&#10;There is a locked blue door at (12, 15).&#10;There is a toggle switch (s1) at (15, 1) (currently off).&#10;There is a gate (g1) at (14, 9). It is currently closed (initially closed).&#10;There is a death portal at (4, 4).&#10;There is a death portal at (14, 14).&#10;There is a frozen tile at (3, 4).&#10;There is a frozen tile at (13, 14).&#10;There is a rotating tile at (3, 3) pointing EAST.&#10;There is a rotating tile at (4, 3) pointing NORTH.&#10;There is a rotating tile at (5, 3) pointing WEST.&#10;There is a rotating tile at (13, 15) pointing SOUTH.&#10;There is a rotating tile at (14, 15) pointing EAST.&#10;There is a rotating tile at (15, 15) pointing NORTH.&#10;There is a purple teleporter between (5, 4) and (11, 2).&#10;There is a cyan teleporter between (11, 11) and (15, 14).&#10;&#10;What is your next action?&#10;FINAL_OUTPUT: &lt;action&gt;</pre>
-          </article>
-          <article class="r2-env-card r2-rep-ascii" tabindex="0">
-            <h4>ASCII</h4>
-            <pre>&gt;  .  .  #  #  #  G  .  .  .  .  .  .  .  .  #&#10;#  #  .  #  #  #  #  #  #  #  #  #  #  #  .  #&#10;.  #  &gt;&gt; !! .  .  .  .  .  .  .  .  .  #  .  #&#10;.  #  ^^ xx .  #  #  #  #  #  #  #  .  #  .  #&#10;.  #  &lt;&lt; tP .  .  .  .  .  .  .  #  .  #  .  #&#10;.  #  #  #  #  #  #  #  #  #  #  #  .  #  .  #&#10;.  .  .  .  .  .  kR #  .  .  .  .  .  #  .  #&#10;.  #  .  #  #  #  #  #  .  #  #  #  #  #  .  #&#10;dR #  .  .  .  .  .  .  .  #  #  #  .  .  .  #&#10;.  #  #  #  #  #  #  #  #  #  #  #  #  #  .  #&#10;.  tP .  .  .  .  .  .  .  .  tC #  #  #  .  #&#10;.  #  #  #  #  #  #  #  #  #  #  #  #  #  # dB #&#10;.  .  .  #  #  #  kB .  .  .  .  .  .  !! vv #&#10;#  #  .  #  #  #  #  #  #  g1 #  #  #  .  xx &gt;&gt; #&#10;s1 .  .  .  .  .  .  .  .  #  #  #  .  tC ^^ .&#10;#  #  #  #  #  #  #  #  #  #  #  #  #  #  #  .&#10;&#10;# wall  . floor  &gt; agent  G goal&#10;kR/dR red key/door  kB/dB blue key/door&#10;s1 switch  g1 gate  xx death  !! frozen&#10;&gt;&gt; &lt;&lt; ^^ vv rotators  tP/tC portals&#10;&#10;Status: empty inventory · 225 moves · no switches on&#10;What is your next action?&#10;FINAL_OUTPUT: &lt;action&gt;</pre>
-          </article>
-          <article class="r2-env-card r2-rep-json" tabindex="0">
-            <h4>JSON</h4>
-            <pre>{&#10;  "agent": { "row": 1, "col": 1, "facing": "EAST" },&#10;  "inventory": [],&#10;  "moves_remaining": 225,&#10;  "map_contents": {&#10;    "keys": [&#10;      { "color": "red", "status": "on_ground", "row": 7, "col": 7 },&#10;      { "color": "blue", "status": "on_ground", "row": 13, "col": 7 }&#10;    ],&#10;    "doors": [&#10;      { "status": "locked", "color": "red", "row": 9, "col": 1 },&#10;      { "status": "locked", "color": "blue", "row": 12, "col": 15 }&#10;    ],&#10;    "switches": [{ "id": "s1", "switch_type": "toggle", "row": 15, "col": 1, "status": "off" }],&#10;    "gates": [{ "id": "g1", "row": 14, "col": 9, "status": "closed", "initial_status": "closed" }],&#10;    "death_portals": [{ "row": 4, "col": 4 }, { "row": 14, "col": 14 }],&#10;    "frozen_tiles": [{ "row": 3, "col": 4 }, { "row": 13, "col": 14 }],&#10;    "rotating_tiles": [&#10;      { "row": 3, "col": 3, "pointing": "EAST" },&#10;      { "row": 4, "col": 3, "pointing": "NORTH" },&#10;      { "row": 5, "col": 3, "pointing": "WEST" },&#10;      { "row": 13, "col": 15, "pointing": "SOUTH" },&#10;      { "row": 14, "col": 15, "pointing": "EAST" },&#10;      { "row": 15, "col": 15, "pointing": "NORTH" }&#10;    ],&#10;    "teleporters": [&#10;      { "color": "purple", "row_a": 5, "col_a": 4, "row_b": 11, "col_b": 2, "bidirectional": true },&#10;      { "color": "cyan", "row_a": 11, "col_a": 11, "row_b": 15, "col_b": 14, "bidirectional": true }&#10;    ]&#10;  }&#10;}&#10;&#10;What is your next action?&#10;FINAL_OUTPUT: &lt;action&gt;</pre>
-          </article>
-        </div>
-      </section>
-      <section class="r2-env-subsection" aria-labelledby="r2-substrate-heading">
-        <h3 class="r2-env-title" id="r2-substrate-heading">Maze substrate</h3>
-        <h4 class="r2-env-label">Base mazes</h4>
-        <div class="r2-env-base">
-          <article class="r2-env-base-card r2-env-keydoor" tabindex="0">
-            <h4>Key-door</h4>
-            <div class="r2-env-keyflow" aria-label="Red key unlocks red door; blue key unlocks blue door">
-              <span class="r2-env-key-symbol is-red" aria-label="Red key"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="8" cy="10" r="5"/><path d="M12 10h17v4h-4v4h-4v-4h-9"/></svg></span><i>→</i><span class="r2-env-door-symbol is-red" aria-label="Red door"></span>
-              <span class="r2-env-key-symbol is-blue" aria-label="Blue key"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="8" cy="10" r="5"/><path d="M12 10h17v4h-4v4h-4v-4h-9"/></svg></span><i>→</i><span class="r2-env-door-symbol is-blue" aria-label="Blue door"></span>
-            </div>
-            <p>Each key opens its matching door.</p>
-          </article>
-          <article class="r2-env-base-card r2-env-switchgate" tabindex="0">
-            <h4>Switch-gate</h4>
-            <div class="r2-env-switchflow" aria-label="Switch toggles the gate"><span class="r2-env-switch-symbol" aria-label="Switch"></span><i>→</i><span class="r2-env-gate is-closed" aria-label="Closed gate"></span><i>→</i><span class="r2-env-gate is-open" aria-label="Open gate"></span></div>
-            <p>Toggle the switch to open or close its gate.</p>
-          </article>
-        </div>
-
-        <h4 class="r2-env-label">Four added mechanisms</h4>
-        <div class="r2-env-mechanisms">
-          <article class="r2-env-card r2-env-portal" tabindex="0">
-            <h4>Portals</h4>
-            <div class="r2-env-portal-demo" aria-label="Enter one portal and exit at its pair"><span class="r2-env-portal-symbol"></span><i></i><span class="r2-env-portal-symbol"></span></div>
-            <p>Enter one pad; exit its pair.</p>
-          </article>
-          <article class="r2-env-card r2-env-death" tabindex="0">
-            <h4>Death tiles</h4>
-            <div class="r2-env-death-demo" aria-label="Death resets the agent to start and consumes an action"><span class="r2-env-agent-symbol">▶</span><i>→</i><span class="r2-env-death-symbol"><i class="fas fa-skull" aria-hidden="true"></i></span><i>→</i><span class="r2-env-agent-symbol">▶<small>n + 1</small></span></div>
-            <p>Reset to start; the action still counts.</p>
-          </article>
-          <article class="r2-env-card r2-env-frozen" tabindex="0">
-            <h4>Frozen tiles</h4>
-            <div class="r2-env-freeze-demo" aria-label="Five ineffective actions are consumed on a frozen tile"><span class="r2-env-agent-symbol">▶</span><span class="r2-env-frozen-symbol"><i></i><i></i></span><span class="r2-env-ticks"><i>×</i><i>×</i><i>×</i><i>×</i><i>×</i></span><span>▶</span></div>
-            <p>Five ineffective actions; each uses a move.</p>
-          </article>
-          <article class="r2-env-card r2-env-rotating" tabindex="0">
-            <h4>Rotating tiles</h4>
-            <div class="r2-env-rotate-demo" aria-label="Orange rotating tile turns 90 degrees after every action"><span class="r2-env-rotor is-east">▶</span><i>90°</i><span class="r2-env-rotor is-south">▶</span><i>90°</i><span class="r2-env-rotor is-west">▶</span></div>
-            <p>Turns 90° after each action; forward follows the arrow.</p>
-          </article>
-        </div>
-
-        <div class="r2-env-combinations" aria-label="15 maze combinations: four with one added mechanism, six with two, four with three, and one with all four">
-          <strong>15 combinations</strong><span><b>4</b> one type</span><span><b>6</b> two types</span><span><b>4</b> three types</span><span><b>1</b> all four</span>
-        </div>
-      </section>
-
-
-    </div>
-  </section>
-
-
-  <!-- ==================== RESULTS ==================== -->
+  <!-- ==================== RESULTS ====================
+       Same order as the early preview's page: the run in three numbers,
+       then one card per model (hover to flip for progress, steps and tokens),
+       then every episode. -->
   <section class="lp-section" id="results">
-    <div class="lp-wrap lp-wrap--wide">
-      <h2 class="lp-h2">Frontier Model Performance</h2>
-      <div id="r2-results-table"></div>
+    <div class="lp-wrap">
+      <h2 class="lp-h2" style="margin-bottom: 1.75rem;">Frontier Model Performance</h2>
+
+      <!-- One dot per episode, lit if solved. Final values are in the markup;
+           lp_headline_stats.js only animates them. -->
+      <div class="lp-stats">
+        <div class="lp-stat" data-value="132" data-total="135" style="--c: #005A9C">
+          <span class="hd"><span class="n"><span class="v">132</span><span class="d"> / 135</span></span><span class="l">Text episodes solved</span></span>
+          <span class="u" aria-hidden="true"></span>
+        </div>
+        <div class="lp-stat" data-value="53" data-total="90" style="--c: #0B7285">
+          <span class="hd"><span class="n"><span class="v">53</span><span class="d"> / 90</span></span><span class="l">Image episodes solved</span></span>
+          <span class="u" aria-hidden="true"></span>
+        </div>
+        <div class="lp-stat" data-value="0" data-total="30" data-zero style="--c: #D35400">
+          <span class="hd"><span class="n"><span class="v">0</span><span class="d"> / 30</span></span><span class="l">Image episodes solved by Kimi K3</span></span>
+          <span class="u" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="lp-subsection">
+        <div id="r2-results-container">Loading results&hellip;</div>
+      </div>
     </div>
   </section>
 
-  <!-- ==================== R2 PROGRESS ==================== -->
+  <!-- ==================== PER-MAZE GRID ==================== -->
   <section class="lp-section">
     <div class="lp-wrap">
-      <h2 class="lp-h2">How far did the models get?</h2>
+      <h2 class="lp-h2">How far did the models get in each of the mazes?</h2>
+      <p class="lp-sub">
+        Each column is a maze and each row a model, with the mazes ranked left to right by how many
+        moves the shortest solution takes. Colour is how far toward the goal the model got, and the
+        stars mark the solves. Switch the representation to see the same mazes as text and as images.
+      </p>
       <div id="r2-progress-grid"></div>
     </div>
   </section>
@@ -953,9 +910,10 @@
   <!-- ==================== PLAY ==================== -->
   <section class="lp-section" id="play-the-maze">
     <div class="lp-wrap lp-wrap--wide">
-      <h2 class="lp-h2">Do you think you can beat frontier models on 2D mazes?</h2>
+      <h2 class="lp-h2">Do you think you can beat frontier models on these mazes?</h2>
       <p class="lp-sub">
-        Try out some of the mazes the models were evaluated on, and see how you fare!
+        Try the mazes the models were evaluated on - as the image, or as the text the models read - and
+        see how you fare!
       </p>
 
       <div class="r1-demo-slot">
@@ -964,11 +922,15 @@
              null-guards every element removed here. -->
         <div id="error"></div>
 
+        <!-- Which representation to play in; play.js fills it from the API. -->
+        <div class="r1-reel-clips play-modes" id="play-modes" role="group"
+             aria-label="Representation" hidden></div>
+
         <div class="play-host" id="play-host" tabindex="0" aria-label="MultiNet playable maze">
           <div id="splash">
             <div>
-              <h1>MultiNet 2.0 Preview: Interactive 2D Mazes</h1>
-              <p>Can you solve what frontier models cannot?</p>
+              <h1>MultiNet v2.0: First Multi-domain Projections</h1>
+              <p>Same maze, as text or as an image. Can you beat the models?</p>
               <button type="button" id="splash-play">Press Enter to play</button>
             </div>
           </div>
@@ -976,7 +938,7 @@
           <div class="card" id="card">
             <div class="topbar">
               <div>
-                <div class="brand">MultiNet 2.0 Preview: Interactive 2D Mazes</div>
+                <div class="brand">MultiNet v2.0: First Multi-domain Projections</div>
                 <div class="task-id" id="task-id"></div>
               </div>
               <div class="nav">
@@ -989,6 +951,10 @@
               <aside class="rail">
                 <h2 class="section">Task</h2>
                 <p id="task-text"></p>
+                <div class="start-map" id="start-map" hidden>
+                  <h2 class="section muted">Map at the start</h2>
+                  <img id="start-map-img" alt="The maze from above, as it was at the start">
+                </div>
                 <ul class="play-progress" id="progress"></ul>
               </aside>
 
@@ -1030,8 +996,8 @@
             </div>
 
             <div class="hint">
-              <div class="hint-main">Solve the task using only the information visible in the maze.</div>
-              <div class="hint-meta">[ / ] switch task · Tab settings · M model view · R reset</div>
+              <div class="hint-main">Solve the maze using only what the representation shows you - the same information the models get.</div>
+              <div class="hint-meta">[ / ] switch maze · M what the model sees · Tab settings · R reset</div>
             </div>
           </div>
 
@@ -1049,12 +1015,105 @@
     </div>
   </section>
 
+  <!-- ==================== THE ENVIRONMENT ==================== -->
+  <section class="lp-section">
+    <div class="lp-wrap lp-wrap--wide">
+      <h2 class="lp-h2">The Evaluation Environment</h2>
+      <p class="lp-sub">
+        Every model plays the same 15 mazes, each shown five different ways. The maze, its rules and the
+        moves available stay the same - only the representation changes. The mazes are 18&times;18, and
+        each combines key-doors and a switch-gate with up to four added mechanisms.
+      </p>
+
+      <section class="r2-env-subsection" aria-labelledby="r2-representations-heading">
+        <h3 class="r2-env-title" id="r2-representations-heading">One maze, five representations</h3>
+        <h4 class="r2-env-label">Images</h4>
+        <div class="r2-env-representations r2-env-representations-visual">
+          <article class="r2-env-card r2-rep-2d" tabindex="0">
+            <h4>2D image</h4>
+            <img class="r2-2d-frame" src="static/images/r2/maze-2d-palette.png?v=site1" alt="The maze as a 2D top-down image, the way the models see it" loading="lazy" decoding="async">
+            <div class="r2-2d-legend"><span><i class="is-agent">▶</i>Agent</span><span><i class="is-keys">◆</i>Keys / doors</span><span><i class="is-switch">●</i>Switch / gate</span><span><i class="is-portal">◎</i>Portals</span><span><i class="is-death">☠</i>Death</span><span><i class="is-frozen">••</i>Frozen</span><span><i class="is-rotator">▶</i>Rotators</span></div>
+          </article>
+          <article class="r2-env-card r2-rep-3d" tabindex="0">
+            <h4>3D view + map</h4>
+            <div class="r2-3d-views">
+              <figure><img src="static/images/r2/maze-3d-map-palette.png?v=site1" alt="The starting map given to the model in 3D" loading="lazy" decoding="async"><figcaption>Start map</figcaption></figure>
+              <figure><img src="static/images/r2/maze-3d-view-palette.png?v=site1" alt="The 3D first-person view the model moves through" loading="lazy" decoding="async"><figcaption>First-person view</figcaption></figure>
+            </div>
+          </article>
+        </div>
+        <h4 class="r2-env-label">Text</h4>
+        <div class="r2-env-representations r2-env-representations-text">
+          <article class="r2-env-card r2-rep-coords" tabindex="0">
+            <h4>Coordinates</h4>
+            <pre>You are at (1, 1) facing EAST.&#10;Your inventory: empty.&#10;Moves remaining: 225.&#10;Moves remaining until stall: 30. If you make no progress and there is no state change in the environment for that many steps, the episode will be terminated due to a stall.&#10;&#10;Map contents as of this step:&#10;There is a red key at (7, 7).&#10;There is a blue key at (13, 7).&#10;There is a locked red door at (9, 1).&#10;There is a locked blue door at (12, 15).&#10;There is a toggle switch (s1) at (15, 1) (currently off).&#10;There is a gate (g1) at (14, 9). It is currently closed (initially closed).&#10;There is a death portal at (4, 4).&#10;There is a death portal at (14, 14).&#10;There is a frozen tile at (3, 4).&#10;There is a frozen tile at (13, 14).&#10;There is a rotating tile at (3, 3) pointing EAST.&#10;There is a rotating tile at (4, 3) pointing NORTH.&#10;There is a rotating tile at (5, 3) pointing WEST.&#10;There is a rotating tile at (13, 15) pointing SOUTH.&#10;There is a rotating tile at (14, 15) pointing EAST.&#10;There is a rotating tile at (15, 15) pointing NORTH.&#10;There is a purple teleporter between (5, 4) and (11, 2).&#10;There is a cyan teleporter between (11, 11) and (15, 14).&#10;&#10;What is your next action?&#10;FINAL_OUTPUT: &lt;action&gt;</pre>
+          </article>
+          <article class="r2-env-card r2-rep-ascii" tabindex="0">
+            <h4>ASCII</h4>
+            <pre>&gt;  .  .  #  #  #  G  .  .  .  .  .  .  .  .  #&#10;#  #  .  #  #  #  #  #  #  #  #  #  #  #  .  #&#10;.  #  &gt;&gt; !! .  .  .  .  .  .  .  .  .  #  .  #&#10;.  #  ^^ xx .  #  #  #  #  #  #  #  .  #  .  #&#10;.  #  &lt;&lt; tP .  .  .  .  .  .  .  #  .  #  .  #&#10;.  #  #  #  #  #  #  #  #  #  #  #  .  #  .  #&#10;.  .  .  .  .  .  kR #  .  .  .  .  .  #  .  #&#10;.  #  .  #  #  #  #  #  .  #  #  #  #  #  .  #&#10;dR #  .  .  .  .  .  .  .  #  #  #  .  .  .  #&#10;.  #  #  #  #  #  #  #  #  #  #  #  #  #  .  #&#10;.  tP .  .  .  .  .  .  .  .  tC #  #  #  .  #&#10;.  #  #  #  #  #  #  #  #  #  #  #  #  #  # dB #&#10;.  .  .  #  #  #  kB .  .  .  .  .  .  !! vv #&#10;#  #  .  #  #  #  #  #  #  g1 #  #  #  .  xx &gt;&gt; #&#10;s1 .  .  .  .  .  .  .  .  #  #  #  .  tC ^^ .&#10;#  #  #  #  #  #  #  #  #  #  #  #  #  #  #  .&#10;&#10;# wall  . floor  &gt; agent  G goal&#10;kR/dR red key/door  kB/dB blue key/door&#10;s1 switch  g1 gate  xx death  !! frozen&#10;&gt;&gt; &lt;&lt; ^^ vv rotators  tP/tC portals&#10;&#10;Status: empty inventory · 225 moves · no switches on&#10;What is your next action?&#10;FINAL_OUTPUT: &lt;action&gt;</pre>
+          </article>
+          <article class="r2-env-card r2-rep-json" tabindex="0">
+            <h4>JSON</h4>
+            <pre>{&#10;  "agent": { "row": 1, "col": 1, "facing": "EAST" },&#10;  "inventory": [],&#10;  "moves_remaining": 225,&#10;  "map_contents": {&#10;    "keys": [&#10;      { "color": "red", "status": "on_ground", "row": 7, "col": 7 },&#10;      { "color": "blue", "status": "on_ground", "row": 13, "col": 7 }&#10;    ],&#10;    "doors": [&#10;      { "status": "locked", "color": "red", "row": 9, "col": 1 },&#10;      { "status": "locked", "color": "blue", "row": 12, "col": 15 }&#10;    ],&#10;    "switches": [{ "id": "s1", "switch_type": "toggle", "row": 15, "col": 1, "status": "off" }],&#10;    "gates": [{ "id": "g1", "row": 14, "col": 9, "status": "closed", "initial_status": "closed" }],&#10;    "death_portals": [{ "row": 4, "col": 4 }, { "row": 14, "col": 14 }],&#10;    "frozen_tiles": [{ "row": 3, "col": 4 }, { "row": 13, "col": 14 }],&#10;    "rotating_tiles": [&#10;      { "row": 3, "col": 3, "pointing": "EAST" },&#10;      { "row": 4, "col": 3, "pointing": "NORTH" },&#10;      { "row": 5, "col": 3, "pointing": "WEST" },&#10;      { "row": 13, "col": 15, "pointing": "SOUTH" },&#10;      { "row": 14, "col": 15, "pointing": "EAST" },&#10;      { "row": 15, "col": 15, "pointing": "NORTH" }&#10;    ],&#10;    "teleporters": [&#10;      { "color": "purple", "row_a": 5, "col_a": 4, "row_b": 11, "col_b": 2, "bidirectional": true },&#10;      { "color": "cyan", "row_a": 11, "col_a": 11, "row_b": 15, "col_b": 14, "bidirectional": true }&#10;    ]&#10;  }&#10;}&#10;&#10;What is your next action?&#10;FINAL_OUTPUT: &lt;action&gt;</pre>
+          </article>
+        </div>
+      </section>
+      <section class="r2-env-subsection" aria-labelledby="r2-substrate-heading">
+        <h3 class="r2-env-title" id="r2-substrate-heading">What is in a maze</h3>
+        <h4 class="r2-env-label">In every maze</h4>
+        <div class="r2-env-base">
+          <article class="r2-env-base-card r2-env-keydoor" tabindex="0">
+            <h4>Key-door</h4>
+            <div class="r2-env-keyflow" aria-label="Red key unlocks red door; blue key unlocks blue door">
+              <span class="r2-env-key-symbol is-red" aria-label="Red key"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="8" cy="10" r="5"/><path d="M12 10h17v4h-4v4h-4v-4h-9"/></svg></span><i>→</i><span class="r2-env-door-symbol is-red" aria-label="Red door"></span>
+              <span class="r2-env-key-symbol is-blue" aria-label="Blue key"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="8" cy="10" r="5"/><path d="M12 10h17v4h-4v4h-4v-4h-9"/></svg></span><i>→</i><span class="r2-env-door-symbol is-blue" aria-label="Blue door"></span>
+            </div>
+            <p>Each key opens the door of its colour.</p>
+          </article>
+          <article class="r2-env-base-card r2-env-switchgate" tabindex="0">
+            <h4>Switch-gate</h4>
+            <div class="r2-env-switchflow" aria-label="Switch toggles the gate"><span class="r2-env-switch-symbol" aria-label="Switch"></span><i>→</i><span class="r2-env-gate is-closed" aria-label="Closed gate"></span><i>→</i><span class="r2-env-gate is-open" aria-label="Open gate"></span></div>
+            <p>Stand on the switch and toggle it to open its gate.</p>
+          </article>
+        </div>
+
+        <h4 class="r2-env-label">Plus up to four added mechanisms</h4>
+        <div class="r2-env-mechanisms">
+          <article class="r2-env-card r2-env-portal" tabindex="0">
+            <h4>Portals</h4>
+            <div class="r2-env-portal-demo" aria-label="Enter one portal and exit at its pair"><span class="r2-env-portal-symbol"></span><i></i><span class="r2-env-portal-symbol"></span></div>
+            <p>Step on one portal and come out at its pair.</p>
+          </article>
+          <article class="r2-env-card r2-env-death" tabindex="0">
+            <h4>Death tiles</h4>
+            <div class="r2-env-death-demo" aria-label="Death resets the agent to start and consumes an action"><span class="r2-env-agent-symbol">▶</span><i>→</i><span class="r2-env-death-symbol"><i class="fas fa-skull" aria-hidden="true"></i></span><i>→</i><span class="r2-env-agent-symbol">▶<small>n + 1</small></span></div>
+            <p>Sends you back to the start. Moves already used stay spent.</p>
+          </article>
+          <article class="r2-env-card r2-env-frozen" tabindex="0">
+            <h4>Frozen tiles</h4>
+            <div class="r2-env-freeze-demo" aria-label="Five ineffective actions are consumed on a frozen tile"><span class="r2-env-agent-symbol">▶</span><span class="r2-env-frozen-symbol"><i></i><i></i></span><span class="r2-env-ticks"><i>×</i><i>×</i><i>×</i><i>×</i><i>×</i></span><span>▶</span></div>
+            <p>Your next five actions do nothing, but each still costs a move.</p>
+          </article>
+          <article class="r2-env-card r2-env-rotating" tabindex="0">
+            <h4>Rotating tiles</h4>
+            <div class="r2-env-rotate-demo" aria-label="Orange rotating tile turns 90 degrees after every action"><span class="r2-env-rotor is-east">▶</span><i>90°</i><span class="r2-env-rotor is-south">▶</span><i>90°</i><span class="r2-env-rotor is-west">▶</span></div>
+            <p>Turns 90° every move. Step on it and you go where the arrow points.</p>
+          </article>
+        </div>
+
+      </section>
+
+
+    </div>
+  </section>
+
+
   <!-- ==================== FINDINGS ==================== -->
   <section class="lp-section">
     <div class="lp-wrap">
       <h2 class="lp-h2" style="margin-bottom: 2rem;">Findings and Analysis</h2>
 
-      <div class="r1-tabs" id="r2-finding-tabs" role="tablist" aria-label="R2 findings"></div>
+      <div class="r1-tabs" id="r2-finding-tabs" role="tablist" aria-label="Findings"></div>
       <div class="r1-tab-panel" id="r2-finding-panel">
         <h3 class="r2-finding-title" id="r2-finding-title"></h3>
         <p class="r1-tab__claim" id="r2-finding-copy"></p>
@@ -1063,11 +1122,8 @@
       </div>
 
       <div class="lp-cta-row" style="justify-content: center; margin-top: 1.75rem;">
-        <a class="lp-btn" href="https://www.fig.inc/blog/multinet-v2-preview-astra-opus/" target="_blank" rel="noopener noreferrer">
-          <i class="fas fa-book-open"></i> Technical report
-        </a>
-        <a class="lp-btn" href="https://arxiv.org/abs/2611.33162" target="_blank" rel="noopener noreferrer">
-          <i class="ai ai-arxiv"></i> Paper
+        <a class="lp-btn" href="static/pdfs/MultiNet_v2.0_First_Multi-domain_Projections.pdf" target="_blank" rel="noopener">
+          <i class="fas fa-file-pdf"></i> Paper
         </a>
       </div>
 
@@ -1078,11 +1134,11 @@
   <section class="lp-section">
     <div class="lp-wrap">
       <div class="lp-final">
-        <h2>Interested in evaluating your agent on long-horizon tasks, or collaborating on research?</h2>
+        <h2>Interested in projecting your environment into multiple domains, or working with us on what comes after?</h2>
         <p>
-          If you build models or agents, or work on benchmarking and evaluation, we would love to
-          hear from you - whether that means getting your model on the MultiNet 2.0 benchmark,
-          contributing to the environments we are building, or working with us on what comes after!
+          If you build environments, models or agents, or work on benchmarking and evaluation, we would
+          love to hear from you - whether that means projecting your environment into different domains,
+          evaluating your model on MultiNet v2.0, or working with us on what comes after!
         </p>
         <div class="lp-cta-row" style="justify-content: center;">
           <!-- Same Tally form as the CTA banner and the nav's "Evaluate Your Model"
@@ -1141,9 +1197,9 @@
         <div class="column is-8">
           <div class="content" style="color: #fff;">
             <p class="has-text-centered">
-              <a href="https://www.fig.inc/blog/multinet-v2-preview-astra-opus/" target="_blank" rel="noopener noreferrer" style="color: #90caf9;">Technical Report</a>
+              <a href="static/pdfs/MultiNet_v2.0_First_Multi-domain_Projections.pdf" target="_blank" rel="noopener" style="color: #90caf9;">Paper</a>
               &nbsp;&middot;&nbsp;
-              <a href="https://arxiv.org/abs/2611.33162" target="_blank" rel="noopener noreferrer" style="color: #90caf9;">Paper</a>
+              <a href="static/pages/Multinetv2r1.html" style="color: #90caf9;">v2.0 Early Preview</a>
               &nbsp;&middot;&nbsp;
               <a href="static/pages/archive.html" style="color: #90caf9;">MultiNet v1.0</a>
               &nbsp;&middot;&nbsp;
@@ -1161,12 +1217,13 @@
   </footer>
 </div>
 
-<script src="static/js/play.js?v=p1c8"></script>
-<script src="static/js/mn-shell.js?v=r12"></script>
-<script src="static/js/v2_r2_findings.js?v=f8"></script>
-<script src="static/js/v2_r2_reel.js?v=r1"></script>
-<script src="static/js/v2_r2_results_table.js?v=r2"></script>
-<script src="static/js/v2_r2_progress_grid.js?v=r4"></script>
+<script src="static/js/play.js?v=p2m2"></script>
+<script src="static/js/mn-shell.js?v=r14"></script>
+<script src="static/js/v2_r2_findings.js?v=f9"></script>
+<script src="static/js/v2_r2_reel.js?v=r3"></script>
+<script src="static/js/v2_r2_results_cards.js?v=c2"></script>
+<script src="static/js/v2_r2_progress_grid.js?v=r5"></script>
+<script src="static/js/lp_headline_stats.js?v=r10"></script>
 
 <script>
   // How far a .lp-fig--pop figure may grow on hover. Scaling past the

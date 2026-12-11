@@ -324,7 +324,20 @@
     backspace: "DONE",
   };
 
+  // The five representations, in the order the rest of the page lists them.
+  // Only shown where the API lets the player switch (the multi-domain mazes).
+  const MODES = [
+    { id: "coords", label: "Coordinates" },
+    { id: "ascii", label: "ASCII" },
+    { id: "json", label: "JSON" },
+    { id: "2d", label: "2D image" },
+    { id: "3d", label: "3D view + map" },
+  ];
+
   const els = {
+    modes: document.getElementById("play-modes"),
+    startMap: document.getElementById("start-map"),
+    startMapImg: document.getElementById("start-map-img"),
     error: document.getElementById("error"),
     splash: document.getElementById("splash"),
     card: document.getElementById("card"),
@@ -645,6 +658,7 @@
   let busy = false;
   let overlayMode = null; // "settings" | "model" | null
   let cachedSettings = null;
+  let startMap = null; // 3D: the top-down map of the maze at the start
   let hostFocused = !focusKeyboard;
   let hostVisible = true;
 
@@ -774,8 +788,62 @@
   }
 
   function axisIsEditable(settings, axis) {
-    // Only axes with explicit choices (play_mode) are cycleable; 1–7 stay frozen.
+    // The API marks each axis; older APIs only had the one flag, and only the
+    // axis with choices (play_mode) could change.
+    if (typeof axis.editable === "boolean") return axis.editable;
     return !!settings.editable && Array.isArray(axis.choices) && axis.choices.length > 0;
+  }
+
+  function availableModes() {
+    const axis = ((cachedSettings && cachedSettings.axes) || []).find((a) => a.attr === "play_mode");
+    return axis && axisIsEditable(cachedSettings, axis) ? axis.choices || [] : null;
+  }
+
+  // Representation buttons above the board. Hidden where the view is fixed
+  // (the early preview's mazes); a mode this server cannot draw is disabled.
+  function renderModes() {
+    if (!els.modes) return;
+    const available = availableModes();
+    if (!available) {
+      els.modes.hidden = true;
+      return;
+    }
+    els.modes.hidden = false;
+    if (!els.modes.childElementCount) {
+      MODES.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "r1-reel-clip";
+        btn.dataset.mode = m.id;
+        btn.textContent = m.label;
+        btn.onclick = () => switchMode(m.id);
+        els.modes.appendChild(btn);
+      });
+    }
+    const current = view && view.playMode;
+    els.modes.querySelectorAll("button").forEach((btn) => {
+      const on = btn.dataset.mode === current;
+      const ok = available.includes(btn.dataset.mode);
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.disabled = !ok;
+      btn.title = ok ? "" : "Not available right now";
+    });
+  }
+
+  function switchMode(mode) {
+    if (!gameId || (view && view.playMode === mode)) return;
+    if (!playing) beginPlay();
+    withBusy(async () => {
+      const data = await api(`/api/game/${gameId}/play-mode`, { mode });
+      fx.clear();
+      closeOverlay();
+      if (data.settings) cachedSettings = data.settings;
+      if (els.error) els.error.style.display = "none";
+      sounds.play("navigate"); // not awaited: a blocked AudioContext must not hold the switch
+      await render(null, data.view);
+    });
+    if (playHost) playHost.focus({ preventScroll: true });
   }
 
   function renderSettingsBody(settings) {
@@ -1114,7 +1182,12 @@
 
   function renderTextPane(sections) {
     if (!els.textPaneBody) return;
-    els.textPaneBody.innerHTML = (sections || [])
+    // The model gets the initial maze first, then the current observation. A
+    // player needs the part that changes, so it goes on top; both stay shown.
+    const ordered = (sections || []).slice().sort(
+      (x, y) => /^current/i.test(y.title || "") - /^current/i.test(x.title || ""),
+    );
+    els.textPaneBody.innerHTML = ordered
       .map(
         (sec) =>
           `<section class="text-pane-section">` +
@@ -1152,6 +1225,16 @@
     } else {
       await new Promise((r) => requestAnimationFrame(r));
     }
+
+    // 3D: the map of the maze at the start, as the models had it. It comes with
+    // the responses that (re)load a maze, not with every move.
+    if ("startMapImage" in view) startMap = view.startMapImage || null;
+    if (els.startMap) {
+      const showMap = !!startMap && view.playMode === "3d";
+      els.startMap.hidden = !showMap;
+      if (showMap && els.startMapImg && els.startMapImg.src !== startMap) els.startMapImg.src = startMap;
+    }
+    renderModes();
 
     setBudgetStat(els.moves, "Moves", view.movesRemaining, view.maxSteps, false);
     if (view.stallRemaining != null && view.stallK != null) {
@@ -1342,12 +1425,30 @@
     try {
       const params = new URLSearchParams(location.search);
       let taskId = params.get("task");
-      if (!taskId) {
-        const res = await fetch(API + "/api/game/tasks?release=" + encodeURIComponent(RELEASE));
-        const data = await res.json();
-        taskId = data.tasks[0].taskId;
+      // Links shared before the multi-domain release point at the homepage
+      // with an early preview maze in them: send them to the early preview's
+      // page, which still plays those mazes.
+      if (taskId && RELEASE === "r2" && /^r1_/.test(taskId)) {
+        const early = new URL("static/pages/Multinetv2r1.html", document.baseURI);
+        params.forEach((v, k) => early.searchParams.set(k, v));
+        early.hash = "play-the-maze";
+        location.replace(early.href);
+        return;
       }
-      const data = await api("/api/game/start", { taskId, release: RELEASE });
+      const firstTask = async () => {
+        const res = await fetch(API + "/api/game/tasks?release=" + encodeURIComponent(RELEASE));
+        const list = await res.json();
+        return list.tasks[0].taskId;
+      };
+      if (!taskId) taskId = await firstTask();
+      let data;
+      try {
+        data = await api("/api/game/start", { taskId, release: RELEASE });
+      } catch (err) {
+        // A stale or mistyped ?task= link: open the first maze instead.
+        if (!params.get("task")) throw err;
+        data = await api("/api/game/start", { taskId: await firstTask(), release: RELEASE });
+      }
       gameId = data.gameId;
       cachedSettings = data.settings || null;
       render(data.task, data.view);
@@ -1357,7 +1458,7 @@
       // this text is what someone sees if the backend is down on launch day.
       els.error.style.display = "block";
       els.error.textContent =
-        "The playable maze is unavailable right now. The failure replays above " +
+        "The playable maze is unavailable right now. The replays above " +
         "show the same mazes being attempted by frontier models.";
       console.error(
         "[MultiNet demo] Could not reach the maze API at " + API + " - " + (err.message || err) +
