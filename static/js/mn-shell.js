@@ -87,7 +87,7 @@
     {
       label: "Benchmark Releases", icon: "fas fa-microscope",
       children: [
-        { id: "v2", label: "v2.0 First Multi-domain Projections", icon: "fas fa-project-diagram", href: home() },
+        { id: "v2", label: "v2.0 Multi-domain Projections", icon: "fas fa-project-diagram", href: home() },
         { id: "v2r1", label: "v2.0 Early Preview", icon: "fas fa-chart-bar", href: EARLY },
         { id: "v1", label: "v1.0 - Generalist", icon: "fas fa-rocket", href: url("static/pages/Multinetv1.html") },
         { id: "v02", label: "v0.2 - Gameplay", icon: "fas fa-gamepad", href: url("static/pages/Multinetv02.html") },
@@ -110,10 +110,7 @@
       ]
     },
     { id: "paper", label: "Paper", icon: "fas fa-file-pdf", href: PAPER, external: true },
-    { id: "report", label: "Early Preview Technical Report", icon: "fas fa-book-open", href: REPORT },
-    { id: "preprint", label: "Early Preview Paper", icon: "ai ai-arxiv", href: PREPRINT, external: true },
     { id: "play", label: "Play the Maze", icon: "fas fa-gamepad", href: home("#play-the-maze") },
-    { id: "archive", label: "MultiNet v1.0", icon: "fas fa-archive", href: url("static/pages/archive.html") },
     // Same destination as the banner's call to action - one form, one place
     // for anyone who wants their model run.
     { id: "submit", label: "Evaluate Your Model", icon: "fas fa-paper-plane",
@@ -226,7 +223,6 @@
         : null,
       { id: early ? "preprint" : "paper", label: "Paper", href: early ? PREPRINT : PAPER,
         icon: early ? "ai ai-arxiv" : "fas fa-file-pdf", external: true },
-      { id: "v2r1", label: "v2.0 Early Preview", href: EARLY, icon: "fas fa-history", short: "Early Preview" },
       { id: "archive", label: "MultiNet v1.0", href: url("static/pages/archive.html"),
         icon: "fas fa-archive", short: "v1.0" }
     ].filter(Boolean);

@@ -56,6 +56,7 @@
 #r2-finding-copy { max-width: 900px; margin: 0 auto 0.8rem; font-size: 0.92rem; }
 .r2-finding-subtabs { justify-content: center; margin: 0 0 0.8rem; }
 .r2-finding-chart { width: 100%; color: #273449; font-variant-numeric: tabular-nums; }
+.r2-finding-caption { font-size: 0.85rem; color: #8a90a0; text-align: center; margin: 0.9rem auto 0; max-width: 74ch; font-style: italic; line-height: 1.5; }
 .r2-finding-model-name { width: fit-content; margin: 0 auto 0.6rem; padding: 0.3rem 0.75rem; border: 1px solid color-mix(in srgb, var(--model) 28%, white); border-radius: 99px; background: color-mix(in srgb, var(--model) 8%, white); color: var(--model); font-weight: 700; }
 .r2-heatmap-scroll { max-width: 100%; overflow-x: auto; padding: 0.1rem 0.1rem 0.35rem; }
 .r2-heatmap { --heat-cols: 5; display: grid; min-width: var(--heat-min-width); gap: 0.22rem; }
@@ -68,7 +69,7 @@
 .r2-finding-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem 1rem; margin-top: 0.8rem; color: #64748b; font-size: 0.75rem; }
 .r2-finding-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
 .r2-finding-swatch { width: 0.8rem; height: 0.8rem; border: 1px solid #ccd5e0; border-radius: 3px; }
-.r2-symbol-legend b { color: #2463a8; font-size: 0.95rem; line-height: 1; }
+.r2-symbol-legend b { color: #4a5263; font-size: 0.95rem; line-height: 1; }
 .r2-delay-chart { display: grid; gap: 0.7rem; }
 .r2-delay-axis { color: #64748b; font-size: 0.72rem; }
 .r2-delay-axis > span { display: block; margin-bottom: 0.15rem; font-weight: 700; }
@@ -83,7 +84,7 @@
 .r2-delay-track { position: relative; height: 128px; margin: 0 0.35rem; border-radius: 6px; background: linear-gradient(90deg, #f3f7fb 0 75%, #f9fafc 75% 100%); }
 .r2-delay-track::before { position: absolute; top: 50%; left: 0; width: 74%; border-top: 1px solid #bac6d4; content: ""; }
 .r2-delay-track::after { position: absolute; top: 0; bottom: 0; left: 76%; border-left: 1px dashed #9aa9ba; content: ""; }
-.r2-delay-dot { position: absolute; z-index: 1; left: var(--at); display: grid; width: 12px; height: 12px; place-items: center; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--dot); font-family: inherit; font-size: 0.8rem; font-weight: 800; line-height: 1; transform: translateX(-50%); cursor: help; }
+.r2-delay-dot { position: absolute; z-index: 1; left: var(--at); display: grid; width: 12px; height: 12px; place-items: center; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--dot); font-family: inherit; font-size: 0.8rem; font-weight: 800; line-height: 1; transform: translateX(-50%); cursor: default; }
 .r2-delay-dot:hover, .r2-delay-dot:focus-visible { z-index: 2; transform: translateX(-50%) scale(1.16); }
 .r2-delay-dot:focus-visible, .r2-heat-cell:focus-visible { outline: 2px solid #0b7285; outline-offset: 2px; }
 .r2-loop-chart { display: grid; gap: 0.22rem; }
@@ -113,7 +114,7 @@
 
 .r2-env-subsection { margin-top: 1.4rem; }
 .r2-env-subsection > .r2-env-label:first-of-type { margin-top: 0.2rem; }
-.r2-env-title { margin: 0 0 0.65rem; color: #273449; font-size: 1.15rem; font-weight: 700; }
+.r2-env-title { margin: 0 0 0.65rem; color: #273449; font-size: 1.15rem; font-weight: 700; text-align: center; }
 .r2-env-base { display: grid; grid-template-columns: 1.5fr 1fr; gap: 0.8rem; }
 .r2-env-base-card, .r2-env-card { --accent: #2463a8; position: relative; min-width: 0; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
 .r2-env-base-card:hover, .r2-env-base-card:focus-visible, .r2-env-card:hover, .r2-env-card:focus-visible { z-index: 1; transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 38%, #e2e8f0); box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 16%, transparent); }
@@ -334,3 +335,4 @@
   #r2-eg-panel { overflow-x: auto; }
   #r2-eg-panel .r1-eg { min-width: 560px; }
 }
+.r2-token-chart { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto; font-size: 13px; fill: #5b6475; }

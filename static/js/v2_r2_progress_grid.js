@@ -15,19 +15,19 @@
 
   var INTERFACES = [
     { key: "Coords", label: "Coordinates",
-      note: "From coordinates, GPT-6 Astra and Claude Opus 5.5 solve all 15 mazes. Kimi K3 solves 13, " +
+      note: "GPT-6 Astra and Claude Opus 5.5 solve all 15 mazes. Kimi K3 solves 13, " +
             "missing two of the 75-move mazes with portals, rotating and frozen tiles." },
     { key: "ASCII", label: "ASCII",
-      note: "From ASCII, only one episode goes unsolved: Kimi K3 on the portals + death + frozen maze, " +
+      note: "Only one episode goes unsolved: Kimi K3 on the portals + death + frozen maze, " +
             "after getting two thirds of the way." },
     { key: "JSON", label: "JSON",
-      note: "From JSON, all three models solve all 15 mazes." },
+      note: "All three models solve all 15 mazes." },
     { key: "2D", label: "2D image",
-      note: "From a 2D image of the same mazes, Claude Opus 5.5 solves 11 and GPT-6 Astra 12, and every maze " +
+      note: "Claude Opus 5.5 solves 11 and GPT-6 Astra 12, and every maze " +
             "they miss has rotating or frozen tiles. Kimi K3 solves none, though it gets more than halfway on three." },
     { key: "3D", label: "3D view + map",
-      note: "From a 3D first-person view with a starting map, GPT-6 Astra and Claude Opus 5.5 solve every maze - " +
-            "more than from the 2D overhead image. Kimi K3 solves none, and never gets more than 28% of the way." }
+      note: "GPT-6 Astra and Claude Opus 5.5 solve every maze - " +
+            "more than with the 2D overhead image. Kimi K3 solves none, and never gets more than 28% of the way." }
   ];
   var DEFAULT = "2D";
 
@@ -116,7 +116,7 @@
         }).join("") +
       "</span>" +
     "</div>" +
-    '<p class="r2-progress-footer">Every maze also has a red and a blue key-door and a switch-gate.</p>';
+    '<p class="r2-progress-footer">Every maze also has red and blue key-door and switch-gate mechanisms.</p>';
   }
 
   function render(data, root) {

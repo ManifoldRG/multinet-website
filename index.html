@@ -44,7 +44,7 @@
   <meta name="twitter:image" content="https://multinet.ai/static/images/multinet_logo_square_copy.jpg">
   <meta name="keywords" content="Agentic Benchmark, Long-Horizon Action, Cross-Domain Generalization, Multi-Domain Mazes, Interactive Environments, Living Benchmark, Agentic Behavior, MultiNet">
 
-  <title>MultiNet v2.0 First Multi-domain Projections: Frontier Reasoning Agents Don't Generalize Across Multi-Domain Mazes</title>
+  <title>MultiNet v2.0 First Multi-domain Projections: Frontier Reasoning Agents Are Inconsistent Across Multi-Domain Mazes</title>
 
   <link rel="icon" type="image/x-icon" href="static/images/multinet_logo_square.png">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
@@ -56,8 +56,8 @@
   <link rel="stylesheet" href="static/css/index.css">
   <link rel="stylesheet" href="static/css/mn-shared.css?v=r11">
   <link rel="stylesheet" href="static/css/r1-components.css?v=r11">
-  <link rel="stylesheet" href="static/css/r2-results.css?v=r24">
-  <link rel="stylesheet" href="static/css/play.css?v=p1c9">
+  <link rel="stylesheet" href="static/css/r2-results.css?v=r29">
+  <link rel="stylesheet" href="static/css/play.css?v=p1c11">
 
   <script defer src="static/js/fontawesome.all.min.js"></script>
 
@@ -711,14 +711,14 @@
       <div class="lp-hero__grid">
         <div>
           <p class="lp-eyebrow">MultiNet v2.0 · First Multi-domain Projections</p>
-          <h1>Frontier Reasoning Agents don't generalize across Multi-Domain Mazes</h1>
+          <h1>Frontier Reasoning Agents are inconsistent across Multi-Domain Mazes</h1>
           <!-- The eyebrow names the release; the headline says what it is about;
                the result goes below, mazes first so there is no doubt what the
                models were measured on. -->
           <p class="lp-hero__lead">
-            We put 3 frontier models in the same 15 mazes, shown five different ways: as coordinates,
+            We put 3 frontier models in the same 15 mazes, projected into five different domains: coordinates,
             ASCII, JSON, a 2D image and a 3D first-person view. GPT-6 Astra, Claude Opus 5.5 and Kimi K3
-            together solved 132 of 135 runs from text, but only 53 of 90 from images - and Kimi K3 did not
+            together solved 132 of 135 episodes from text, but only 53 of 90 from images - and Kimi K3 did not
             solve a single maze from an image.
           </p>
           <div class="lp-cta-row">
@@ -744,7 +744,7 @@
           <div class="lp-reel__frame">
             <video id="r2-reel-video" autoplay loop muted playsinline preload="metadata"></video>
           </div>
-          <p class="lp-reel__cap">Each model on the same mazes, from text and from images</p>
+          <p class="lp-reel__cap">Each model on the same mazes across different domains</p>
         </div>
       </div>
     </div>
@@ -900,8 +900,8 @@
       <h2 class="lp-h2">How far did the models get in each of the mazes?</h2>
       <p class="lp-sub">
         Each column is a maze and each row a model, with the mazes ranked left to right by how many
-        moves the shortest solution takes. Colour is how far toward the goal the model got, and the
-        stars mark the solves. Switch the representation to see the same mazes as text and as images.
+        moves the shortest solution takes. The shade of the colour denotes how far toward the goal the model got, and the
+        stars mark the solves. Switch the representation to see how the models did on mazes projected into the different domains.
       </p>
       <div id="r2-progress-grid"></div>
     </div>
@@ -912,7 +912,7 @@
     <div class="lp-wrap lp-wrap--wide">
       <h2 class="lp-h2">Do you think you can beat frontier models on these mazes?</h2>
       <p class="lp-sub">
-        Try the mazes the models were evaluated on - as the image, or as the text the models read - and
+        Try the mazes the models were evaluated on - in all the different domains they were projected into - and
         see how you fare!
       </p>
 
@@ -930,7 +930,7 @@
           <div id="splash">
             <div>
               <h1>MultiNet v2.0: First Multi-domain Projections</h1>
-              <p>Same maze, as text or as an image. Can you beat the models?</p>
+              <p>Can you beat the models?</p>
               <button type="button" id="splash-play">Press Enter to play</button>
             </div>
           </div>
@@ -995,10 +995,6 @@
               </aside>
             </div>
 
-            <div class="hint">
-              <div class="hint-main">Solve the maze using only what the representation shows you - the same information the models get.</div>
-              <div class="hint-meta">[ / ] switch maze · M what the model sees · Tab settings · R reset</div>
-            </div>
           </div>
 
           <div id="overlay" class="play-overlay" hidden>
@@ -1119,6 +1115,7 @@
         <p class="r1-tab__claim" id="r2-finding-copy"></p>
         <div class="r1-metric-buttons r2-finding-subtabs" id="r2-finding-subtabs" role="tablist" aria-label="Analysis views"></div>
         <div class="r2-finding-chart" id="r2-finding-chart"></div>
+        <p class="r2-finding-caption" id="r2-finding-caption"></p>
       </div>
 
       <div class="lp-cta-row" style="justify-content: center; margin-top: 1.75rem;">
@@ -1134,7 +1131,7 @@
   <section class="lp-section">
     <div class="lp-wrap">
       <div class="lp-final">
-        <h2>Interested in projecting your environment into multiple domains, or working with us on what comes after?</h2>
+        <h2>Interested in evaluating your model's cross-domain generalization capability, or collaborating on research?</h2>
         <p>
           If you build environments, models or agents, or work on benchmarking and evaluation, we would
           love to hear from you - whether that means projecting your environment into different domains,
@@ -1217,12 +1214,12 @@
   </footer>
 </div>
 
-<script src="static/js/play.js?v=p2m2"></script>
-<script src="static/js/mn-shell.js?v=r14"></script>
-<script src="static/js/v2_r2_findings.js?v=f9"></script>
+<script src="static/js/play.js?v=p2m3"></script>
+<script src="static/js/mn-shell.js?v=r16"></script>
+<script src="static/js/v2_r2_findings.js?v=f17"></script>
 <script src="static/js/v2_r2_reel.js?v=r3"></script>
 <script src="static/js/v2_r2_results_cards.js?v=c2"></script>
-<script src="static/js/v2_r2_progress_grid.js?v=r5"></script>
+<script src="static/js/v2_r2_progress_grid.js?v=r7"></script>
 <script src="static/js/lp_headline_stats.js?v=r10"></script>
 
 <script>

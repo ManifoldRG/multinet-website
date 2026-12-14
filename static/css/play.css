@@ -154,6 +154,12 @@
 .play-host .rail.right {
   border-right: 0;
   border-left: 1px solid var(--sep);
+  /* Status plus seven controls can be taller than the board: scroll rather
+     than cut the last controls off. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--btn-border) transparent;
 }
 
 .play-host .section {
@@ -475,8 +481,12 @@
 
 .play-host .ctrl {
   display: grid;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.play-host .ctrl button {
+  padding: 6px 10px;
 }
 
 .play-host .ctrl button {

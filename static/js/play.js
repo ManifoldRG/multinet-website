@@ -1318,7 +1318,9 @@
       const data = await api(`/api/game/${gameId}/navigate`, { delta: -1 });
       fx.clear();
       closeOverlay();
-      cachedSettings = null;
+      // /navigate returns no settings; fetch them so the representation
+      // buttons (which read the settings) stay up on the new maze.
+      cachedSettings = await api(`/api/game/${gameId}/settings`).catch(() => null);
       await sounds.play(data.sfx);
       render(data.task, data.view);
       syncUrl();
@@ -1329,7 +1331,9 @@
       const data = await api(`/api/game/${gameId}/navigate`, { delta: 1 });
       fx.clear();
       closeOverlay();
-      cachedSettings = null;
+      // /navigate returns no settings; fetch them so the representation
+      // buttons (which read the settings) stay up on the new maze.
+      cachedSettings = await api(`/api/game/${gameId}/settings`).catch(() => null);
       await sounds.play(data.sfx);
       render(data.task, data.view);
       syncUrl();
