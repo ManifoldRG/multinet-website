@@ -58,6 +58,7 @@
   <link rel="stylesheet" href="static/css/r1-components.css?v=r11">
   <link rel="stylesheet" href="static/css/r2-results.css?v=r29">
   <link rel="stylesheet" href="static/css/play.css?v=p1c11">
+  <link rel="stylesheet" href="static/css/mn-toc.css?v=t1">
 
   <script defer src="static/js/fontawesome.all.min.js"></script>
 
@@ -146,11 +147,11 @@
        travel the height of that edge and land flush - the depth is the
        affordance, not a decoration. --edge is the shadowed side of the key. */
     .lp-cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; }
-    /* Four keys under the hero text, kept to one row. Full size fits the
-       desktop column; between the two-column breakpoint and ~1100px the text
-       column is narrower, so the keys tighten up there instead of wrapping. */
+    /* Four keys under the hero text, kept to one row. At full size they
+       are wider than the text column of the two-column layout, so the keys
+       tighten up there instead of wrapping. */
     .lp-hero .lp-cta-row { gap: 0.6rem; }
-    @media screen and (min-width: 901px) and (max-width: 1100px) {
+    @media screen and (min-width: 901px) {
       .lp-hero .lp-btn { padding: 0.6rem 0.8rem; font-size: 0.88rem; }
     }
     .lp-btn {
@@ -600,7 +601,9 @@
 
     /* The header is sticky, so an anchor that scrolls a section flush to the
        top leaves its heading pinned right under the bar. Stop short of it. */
-    #results, #play-the-maze { scroll-margin-top: 1.25rem; }
+    #overview { scroll-margin-top: 8rem; }
+    #citation { scroll-margin-top: 3.5rem; }
+    #results, #maze-progress, #play-the-maze, #evaluation-environment, #findings { scroll-margin-top: 1.25rem; }
 
 
     /* ---------- news, as a horizontal rail ----------
@@ -702,11 +705,24 @@
 <body class="play-focus-keys" data-mn-page="home" data-play-release="r2">
 <div id="mn-nav"></div>
 
+<!-- On-page table of contents, floating in the left gutter. -->
+<nav class="mn-toc" aria-label="On this page">
+  <ol>
+    <li><a href="#overview"><span>Overview</span></a></li>
+    <li><a href="#results"><span>Results</span></a></li>
+    <li><a href="#maze-progress"><span>Maze by maze</span></a></li>
+    <li><a href="#play-the-maze"><span>Play a maze</span></a></li>
+    <li><a href="#evaluation-environment"><span>Evaluation environment</span></a></li>
+    <li><a href="#findings"><span>Findings</span></a></li>
+    <li><a href="#citation"><span>Citation</span></a></li>
+  </ol>
+</nav>
+
 <div id="main-page-content">
   <div id="mn-cta"></div>
 
   <!-- ==================== HERO ==================== -->
-  <section class="lp-hero">
+  <section class="lp-hero" id="overview">
     <div class="lp-wrap">
       <div class="lp-hero__grid">
         <div>
@@ -724,6 +740,9 @@
           <div class="lp-cta-row">
             <a class="lp-btn" href="#results">
               <i class="fas fa-chart-bar"></i> Results
+            </a>
+            <a class="lp-btn" href="#evaluation-environment">
+              <i class="fas fa-cubes"></i> Evaluation Environment
             </a>
             <a class="lp-btn" href="#play-the-maze">
               <i class="fas fa-gamepad"></i> Play a maze
@@ -895,7 +914,7 @@
   </section>
 
   <!-- ==================== PER-MAZE GRID ==================== -->
-  <section class="lp-section">
+  <section class="lp-section" id="maze-progress">
     <div class="lp-wrap">
       <h2 class="lp-h2">How far did the models get in each of the mazes?</h2>
       <p class="lp-sub">
@@ -1012,7 +1031,7 @@
   </section>
 
   <!-- ==================== THE ENVIRONMENT ==================== -->
-  <section class="lp-section">
+  <section class="lp-section" id="evaluation-environment">
     <div class="lp-wrap lp-wrap--wide">
       <h2 class="lp-h2">The Evaluation Environment</h2>
       <p class="lp-sub">
@@ -1105,7 +1124,7 @@
 
 
   <!-- ==================== FINDINGS ==================== -->
-  <section class="lp-section">
+  <section class="lp-section" id="findings">
     <div class="lp-wrap">
       <h2 class="lp-h2" style="margin-bottom: 2rem;">Findings and Analysis</h2>
 
@@ -1216,6 +1235,7 @@
 
 <script src="static/js/play.js?v=p2m3"></script>
 <script src="static/js/mn-shell.js?v=r16"></script>
+<script src="static/js/mn-toc.js?v=t1"></script>
 <script src="static/js/v2_r2_findings.js?v=f17"></script>
 <script src="static/js/v2_r2_reel.js?v=r3"></script>
 <script src="static/js/v2_r2_results_cards.js?v=c2"></script>
