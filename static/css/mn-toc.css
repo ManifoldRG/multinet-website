@@ -17,16 +17,25 @@
   .mn-toc {
     --toc-w: 108px;
     display: block;
-    position: fixed;
-    top: 50%;
+    /* Zero height, so it takes no room in the page: it begins at the top of
+       the hero and sticks under the 52px header once that scrolls away. */
+    position: sticky;
+    top: 52px;
+    height: 0;
     /* Stays beside the content on very wide windows rather than drifting
        to the far edge of the screen. 576px is half the widest content. */
-    left: max(16px, calc(50% - 576px - 24px - var(--toc-w)));
+    margin-left: max(16px, calc(50% - 576px - 24px - var(--toc-w)));
     width: var(--toc-w);
-    transform: translateY(-50%);
     z-index: 900; /* under the header (1000) and the drawer (2000) */
   }
-  .mn-toc ol { list-style: none; margin: 0; padding: 0; }
+  .mn-toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    /* The hero's own top padding, so the first entry meets its first line. */
+    position: relative;
+    top: 2.75rem;
+  }
   .mn-toc a {
     display: block;
     padding: 0.38rem 0 0.38rem 0.7rem;
@@ -52,8 +61,10 @@
 
 @media screen and (min-width: 1200px) and (max-width: 1419px) {
   .mn-toc {
-    left: 0;
+    margin-left: 0;
     width: 22px;
+  }
+  .mn-toc ol {
     padding: 0.5rem 0 0.5rem 6px;
     overflow: hidden;
     border-radius: 0 10px 10px 0;
@@ -61,8 +72,9 @@
   .mn-toc a { white-space: nowrap; }
   .mn-toc a span { opacity: 0; }
   .mn-toc:hover,
-  .mn-toc:focus-within {
-    width: 200px;
+  .mn-toc:focus-within { width: 200px; }
+  .mn-toc:hover ol,
+  .mn-toc:focus-within ol {
     background: #fff;
     box-shadow: 0 6px 22px rgba(12, 18, 28, 0.14);
   }
