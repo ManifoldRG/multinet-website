@@ -20,7 +20,7 @@
   var DURATION = 900;
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // decelerating, so the number settles rather than stopping dead
+  // Ease-out.
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
 
   // One dot per unit of the denominator, built once. Doing this in script
@@ -111,9 +111,7 @@
 
     if (!stats.length) return;
 
-    // Build every grid at its finished state first, whatever happens next.
-    // The structure is not an animation and should never wait on one - if it
-    // did, an unpainted tab would show three empty boxes.
+    // Build grids before animating.
     stats.forEach(function (s) {
       light(buildUnits(s), parseInt(s.dataset.value, 10) || 0);
     });

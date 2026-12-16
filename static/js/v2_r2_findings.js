@@ -3,48 +3,34 @@
 
   var tabs = [
     { label: "Execution efficiency",
-      title: "Mazes in the image domains took more actions to solve than in the text domains",
-      copy: "In the text domains, the three models solve each maze in 1.03 to 1.19 times the actions of " +
-            "the shortest solution. In the 2D image domain, Claude Opus 5.5 solves 11 mazes and GPT-6 Astra 12, " +
-            "taking 1.60 and 1.40 times the shortest solution. In the 3D domain, both solve all 15 mazes, " +
-            "more than in 2D even though the 2D image shows the whole maze after every action, but Opus 5.5 " +
-            "still takes 1.44 times the shortest solution while Astra takes 1.10. Kimi K3 solves no maze in " +
-            "either image domain.",
+      title: "Mazes in the image representations took more actions to solve than in the text representations",
+      copy: "When they solve a maze from text, all three models average within 20% of the shortest solution. " +
+            "From 2D images, Claude Opus 5.5 averages 1.60× and GPT-6 Astra 1.40×. Both solve every maze in 3D, " +
+            "but Opus 5.5 averages 1.44× to Astra's 1.10×.",
       caption: "Each cell is one episode: the actions taken divided by the actions in the shortest solution. " +
-               "Grey cells are unsolved episodes, labelled by how they ended.",
+               "Gray cells are unsolved episodes, labeled by how they ended. P portals, D death, R rotating, " +
+               "F frozen. The number is the shortest solution. Averages in the text are total " +
+               "actions divided by total shortest-solution actions.",
       view: "performance" },
     { label: "Switch activation",
-      title: "In the image domains, Claude Opus 5.5 often reaches the switch without toggling it",
-      copy: "Every maze has a gate that opens only when the model toggles its switch while standing on it. " +
-            "GPT-6 Astra toggles the switch within one or two actions of first reaching it, in both 2D and 3D. " +
-            "Claude Opus 5.5 reaches the switch in all four of its unsuccessful 2D episodes without toggling it, " +
-            "and tries to toggle the closed gate directly 39 times. In 3D, it walks away from the switch without " +
-            "toggling it on all 11 routes that use it, once taking 148 actions to return and toggle it, and 411 " +
-            "of its 675 actions beyond the shortest solution come from this phase. Kimi K3 never toggles a " +
-            "switch in 2D and never reaches one in 3D.",
+      title: "In the image representations, Claude Opus 5.5 often reaches the switch without toggling it",
+      copy: "A gate opens only when the model stands on its switch and toggles it. GPT-6 Astra does this within " +
+            "two actions of reaching the switch. In 3D, Claude Opus 5.5 takes at least 21. In the four mazes it " +
+            "fails in 2D, it reaches the switch and never toggles it.",
       caption: "Each point is one episode, placed by the number of actions between first standing on the " +
                "switch and toggling it.",
       view: "switch" },
-    { label: "Kimi K3 in image domains",
-      title: "Kimi K3 solves almost every maze in the text domains and none in the image domains",
-      copy: "Kimi K3 solves 42 of its 45 text episodes and none of its 30 image episodes. In 2D, it picks up " +
-            "the red key and opens the red door on five mazes, but walks into walls 178 times and repeatedly " +
-            "retraces corridors and portal loops. In 3D, it never picks up a key, opens a door or reaches a " +
-            "switch, and moves back and forth along the same corridors. This repetition usually begins after " +
-            "an earlier navigation or interaction error, rather than being the cause of the failure.",
-      caption: "Totals over Kimi K3's 15 unsuccessful episodes in each view. The categories include both " +
-               "movement patterns and mechanism events, so they are not separate causes of failure.",
+    { label: "Kimi K3 in image representations",
+      title: "Kimi K3 solves almost every maze in the text representations and none in the image representations",
+      copy: "In 2D, Kimi K3 opens the red door in five mazes but walks into walls 178 times. In 3D, it never " +
+            "picks up a key and goes back and forth along the same corridors.",
+      caption: "Totals over Kimi K3's 15 unsuccessful episodes in each representation. Categories overlap.",
       view: "recurrent" },
     { label: "Test time compute",
       title: "Spending more output tokens does not lead to more solves",
-      copy: "GPT-6 Astra produces the fewest output tokens in every domain, and solves as many mazes as the " +
-            "other two models or more. In 3D, Astra and Claude Opus 5.5 both solve all 15 mazes, but Opus 5.5 " +
-            "produces 12.76M output tokens to Astra's 0.61M, about 21 times as many, while Kimi K3 produces " +
-            "12.49M and solves none. In the text domains, Kimi K3 produces 14.0M to 17.8M output tokens per domain, " +
-            "roughly 50 to 85 times as many as Astra, and solves the same number of mazes or fewer. Across the " +
-            "text domains, each model's spending per turn falls as the episode goes on, most steeply for " +
-            "Opus 5.5. In the image domains, Kimi K3's spending stays high throughout, and in 3D so does " +
-            "Opus 5.5's.",
+      copy: "GPT-6 Astra uses the fewest output tokens in every representation and solves at least as many mazes " +
+            "as the others. In 3D, Astra and Claude Opus 5.5 both solve all 15, but Opus 5.5 uses about 21 times " +
+            "as many tokens.",
       caption: "Median output tokens per turn, on a log scale.",
       view: "tokens" }
   ];
@@ -91,9 +77,9 @@
       var tiles = cells.map(function (c) {
         var bucket = c.ratio < 1.2 ? 0 : c.ratio < 1.5 ? 1 : c.ratio < 2 ? 2 : 3;
         var color = c.success ? colors[bucket] : "#e8ebef";
-        var outcome = c.end === "truncated" ? "step-cap" : c.end;
+        var outcome = c.end === "truncated" ? "action cap" : c.end;
         var value = c.success ? c.ratio.toFixed(2) + "×" : outcome;
-        return '<span class="r2-heat-cell" tabindex="0" style="background:' + color + ';color:' + (bucket === 3 && c.success ? "white" : "#273449") + '" title="' + c.mazeLabel + " · " + headers[data.performance.interfaces.indexOf(c.interface)] + " · " + c.steps + " steps / " + c.bfs + " BFS steps · " + outcome + '">' + value + "</span>";
+        return '<span class="r2-heat-cell" tabindex="0" style="background:' + color + ';color:' + (bucket === 3 && c.success ? "white" : "#273449") + '" title="' + c.mazeLabel + " · " + headers[data.performance.interfaces.indexOf(c.interface)] + " · " + c.steps + " actions · shortest solution " + c.bfs + " · " + outcome + '">' + value + "</span>";
       }).join("");
       return '<div class="r2-heatmap-row"><span class="r2-heat-row-label">' + cells[0].mazeLabel + "</span>" + tiles + "</div>";
     });
@@ -111,7 +97,7 @@
         var marker = typeof v === "number" ? "●" : v === "fail" ? "○" : "×";
         var detail = typeof v === "number" ? v + " actions to activate" : v === "fail" ? "reached switch, no activation" : "switch not reached";
         var result = data.performance.models.filter(function (m) { return m.id === id; })[0].cells[j].filter(function (c) { return c.interface === mode; })[0];
-        return '<span class="r2-delay-dot" tabindex="0" style="left:' + at + '%;top:' + (3 + j * 8) + 'px;--dot:' + colors[i] + '" title="' + names[i] + ' · ' + maze + ' · ' + detail + ' · ' + result.steps + ' episode steps / ' + result.bfs + ' BFS steps">' + marker + '</span>';
+        return '<span class="r2-delay-dot" tabindex="0" style="left:' + at + '%;top:' + (3 + j * 8) + 'px;--dot:' + colors[i] + '" title="' + names[i] + ' · ' + maze + ' · ' + detail + ' · ' + result.steps + ' episode actions · shortest solution ' + result.bfs + '">' + marker + '</span>';
       }).join("");
       return '<article class="r2-delay-model" style="--model:' + colors[i] + '"><div class="r2-delay-heading"><strong>' + names[i] + '</strong></div><div class="r2-delay-track">' + points + '</div></article>';
     });
@@ -129,7 +115,7 @@
           var label = s.split(":")[0];
           var mazeIndex = data.performance.mazes.findIndex(function (m) { return m.label.indexOf(label + " ") === 0; });
           var result = kimi.cells[mazeIndex][interfaceIndex];
-          return s + " events · " + result.steps + " steps / " + result.bfs + " BFS";
+          return s + " events · " + result.steps + " actions, shortest solution " + result.bfs;
         });
       }
       return { label: label, total: total, details: details.join(" · ") };
@@ -151,13 +137,13 @@
         if (data.mechanisms.columns[i].id === "switch_gate") {
           var perfModel = data.performance.models.filter(function (p) { return p.id === model.id; })[0];
           var perfMaze = perfModel.cells.filter(function (cs) { return cs[0].mazeLabel.indexOf(m.label + " ") === 0; })[0];
-          steps = " · actual episode steps (Coords/ASCII/JSON): " + perfMaze.slice(0, 3).map(function (c) { return c.steps; }).join("/");
+          steps = " · actual episode actions (Coords/ASCII/JSON): " + perfMaze.slice(0, 3).map(function (c) { return c.steps; }).join("/");
         }
-        return '<span class="r2-heat-cell" tabindex="0" style="background:' + color + ';color:#273449" title="' + model.label + " · " + m.label + " · " + data.mechanisms.columns[i].label + " · " + (n > 0 ? "+" : "") + n.toFixed(1) + " actions relative to BFS · " + m.solved + '/3 solved' + steps + '">' + (n > 0 ? "+" : "") + n.toFixed(1) + "</span>";
+        return '<span class="r2-heat-cell" tabindex="0" style="background:' + color + ';color:#273449" title="' + model.label + " · " + m.label + " · " + data.mechanisms.columns[i].label + " · " + (n > 0 ? "+" : "") + n.toFixed(1) + " actions relative to the shortest solution · " + m.solved + '/3 solved' + steps + '">' + (n > 0 ? "+" : "") + n.toFixed(1) + "</span>";
       }).join("");
       return '<div class="r2-heatmap-row"><span class="r2-heat-row-label">' + m.label + "</span>" + tiles + "</div>";
     });
-    return '<div class="r2-finding-model-name" style="--model:' + model.color + '">' + model.label + "</div>" + heatmap(data.mechanisms.columns.map(function (c) { return c.label; }), rows) + legend([["#b9d9ef", "More moves than the shortest solution"], ["#f5d5cc", "Fewer moves than the shortest solution"], ["#f8fafc", "No difference"]]);
+    return '<div class="r2-finding-model-name" style="--model:' + model.color + '">' + model.label + "</div>" + heatmap(data.mechanisms.columns.map(function (c) { return c.label; }), rows) + legend([["#b9d9ef", "More actions than the shortest solution"], ["#f5d5cc", "Fewer actions than the shortest solution"], ["#f8fafc", "No difference"]]);
   }
 
   function renderTokens(data, arm) {
@@ -231,7 +217,7 @@
     select(0);
   }
 
-  // One palette across the page: the brand colours the results cards and the
+  // One palette across the page: the brand colors the results cards and the
   // reel use.
   var BRAND = { "Claude Opus 5.5": "#9C4A2F", "GPT-6 Astra": "#10A37F", "Kimi K3": "#1f1f1f" };
   function brand(data) {

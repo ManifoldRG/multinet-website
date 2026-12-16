@@ -17,15 +17,15 @@
 
   // Brand marks, so each model card is identifiable at a glance.
   var BRAND = {
-    "Claude Opus 4.8": { colour: "#D97757", logo: "claude.svg" },
-    "Kimi k2.6":       { colour: "#000000", logo: "kimi.svg" },
-    "Qwen3.6-27B":     { colour: "#6950EF", logo: "qwen.svg" },
-    "GPT-6 Astra":     { colour: "#10A37F", logo: "openai.svg" },
-    "Claude Opus 5.5": { colour: "#9C4A2F", logo: "claude.svg" }
+    "Claude Opus 4.8": { color: "#D97757", logo: "claude.svg" },
+    "Kimi k2.6":       { color: "#000000", logo: "kimi.svg" },
+    "Qwen3.6-27B":     { color: "#6950EF", logo: "qwen.svg" },
+    "GPT-6 Astra":     { color: "#10A37F", logo: "openai.svg" },
+    "Claude Opus 5.5": { color: "#9C4A2F", logo: "claude.svg" }
   };
 
   // Every bar is a share of a denominator, and every denominator is named in
-  // the definitions panel. Unlabelled bars were the original problem: two of
+  // the definitions panel. Unlabeled bars were the original problem: two of
   // them filled against the largest of three models, which read as a ceiling
   // that does not exist.
   function bar(value, max) {
@@ -106,7 +106,7 @@
   function defsPanel() {
     // Each entry reads top to bottom in one order: what it is, the formula,
     // then what the bar fills against. The bar is the thing people ask about,
-    // so it gets a labelled row of its own rather than a trailing sentence.
+    // so it gets a labeled row of its own rather than a trailing sentence.
     var items = DEFS.map(function (d) {
       return '<div class="r1-mdef" id="mdef-' + d.key + '">' +
         '<h4 class="r1-mdef__title">' + d.title + "</h4>" +
@@ -163,7 +163,7 @@
     }));
 
     var cards = models.map(function (m) {
-      var b = BRAND[m.name] || { colour: "#64748b", logo: null };
+      var b = BRAND[m.name] || { color: "#64748b", logo: null };
       // one decimal under 10k, so 2,172 and 4,504 do not both round to a misleading whole number
       var k = m.tokensPerNewTile / 1000;
       var tokens = (m.tokensLowerBound ? "≥" : "") + (k < 10 ? k.toFixed(1) : Math.round(k)) + "k";
@@ -180,7 +180,7 @@
         : "";
 
       return "" +
-      '<div class="r1-rc" style="--c:' + b.colour + '">' +
+      '<div class="r1-rc" style="--c:' + b.color + '">' +
         '<div class="r1-rc__head">' + mark + "<h4>" + m.name + "</h4></div>" +
 
         '<div class="r1-rc__hero">' +

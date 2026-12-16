@@ -136,7 +136,7 @@
       chirp(1500, 2100, 48, 0.38, 0.01, 0.8),
       sine(2400, 30, 0.12, 0.02, 0.9),
     );
-    // Soft “bonk” — cute reject, not a thud
+    // Rejected-move sound.
     const wall = mix(
       sine(340, 90, 0.38, 0.02, 0.7),
       chirp(720, 480, 70, 0.28, 0.02, 0.75),
@@ -148,7 +148,7 @@
       sine(1960, 140, 0.28, 0.08, 0.6),
       sine(2940, 100, 0.12, 0.12, 0.7),
     );
-    // Door open — light rising shimmer, not a rumble
+    // Door-open sound.
     const door = mix(
       chirp(620, 980, 160, 0.35, 0.03, 0.55),
       sine(1310, 120, 0.22, 0.08, 0.6),
@@ -1075,7 +1075,7 @@
       ? "You solved it!"
       : v.endReason === "stalled"
         ? "Stalled"
-        : "Out of steps";
+        : "Out of actions";
 
     // The end screen is kept minimal: the maze description, the difficulty
     // tier and the trajectory download are all optional markup now, so guard
@@ -1094,18 +1094,17 @@
     }
 
     els.endSteps.textContent = success
-      ? `Completed in ${v.stepCount} steps`
-      : `Used ${v.stepCount} / ${v.maxSteps} steps`;
+      ? `Completed in ${v.stepCount} actions`
+      : `Used ${v.stepCount} / ${v.maxSteps} actions`;
 
-    // How the run compares to the oracle, as a sentence. No score: a
-    // percentage invites optimising the number rather than reading the maze.
+    // Compare with the shortest solution.
     const opt = v.comparison.optimalSteps;
     const over = v.stepCount - opt;
     els.endScore.textContent = !success
-      ? `The optimal solution takes ${opt} steps.`
+      ? `The optimal solution takes ${opt} actions.`
       : over > 0
-        ? `You took ${over} ${over === 1 ? "step" : "steps"} more than the optimal steps required to solve this maze.`
-        : "You matched the optimal steps required to solve this maze.";
+        ? `You took ${over} ${over === 1 ? "action" : "actions"} more than the optimal number required to solve this maze.`
+        : "You matched the optimal number of actions required to solve this maze.";
 
     const models = v.comparison.models;
     const beatAll =
@@ -1117,7 +1116,7 @@
       frame = "You beat every model on this maze.";
       frameClass = "good";
     } else if (success && anySolved) {
-      frame = "How you stacked up against the models";
+      frame = "Your run and the models";
     } else if (success) {
       frame = "None of the models solved this one.";
       frameClass = "good";
@@ -1128,17 +1127,17 @@
     els.endFrame.className = frameClass;
 
     const youDetail = success
-      ? `${v.stepCount} steps  -  solved`
-      : `${v.stepCount} steps  -  failed`;
+      ? `${v.stepCount} actions, solved`
+      : `${v.stepCount} actions, failed`;
     const rows = [[ "You", youDetail, "you", success ? "ok-result" : "fail-result" ]].concat(
       models.map((m) => {
-        let detail = `${m.steps} steps`;
+        let detail = `${m.steps} actions`;
         let resultClass = "fail-result";
         if (m.success) {
           resultClass = "ok-result";
-          if (success && v.stepCount < m.steps) detail += "  -  you were faster";
-          else if (success && v.stepCount === m.steps) detail += "  -  tied";
-          else detail += "  -  solved";
+          if (success && v.stepCount < m.steps) detail += ", you were faster";
+          else if (success && v.stepCount === m.steps) detail += ", tied";
+          else detail += ", solved";
         }
         return [m.displayName, detail, "", resultClass];
       }),
@@ -1236,7 +1235,7 @@
     }
     renderModes();
 
-    setBudgetStat(els.moves, "Moves", view.movesRemaining, view.maxSteps, false);
+    setBudgetStat(els.moves, "Actions", view.movesRemaining, view.maxSteps, false);
     if (view.stallRemaining != null && view.stallK != null) {
       setBudgetStat(els.stall, "Until stall", view.stallRemaining, view.stallK, true);
       els.stall.style.display = "";
@@ -1458,8 +1457,7 @@
       render(data.task, data.view);
       els.splash.classList.add("show");
     } catch (err) {
-      // Visitor-facing. The operator detail goes to the console, not the page -
-      // this text is what someone sees if the backend is down on launch day.
+      // Shown when the API is down. The operator detail goes to the console.
       els.error.style.display = "block";
       els.error.textContent =
         "The playable maze is unavailable right now. The replays above " +

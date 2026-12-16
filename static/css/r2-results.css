@@ -45,6 +45,7 @@
   #r2-progress-grid .r1-eg { grid-template-columns: 60px minmax(0, 1fr); gap: 2px 4px; }
   #r2-progress-grid .r1-eg__label { font-size: 0.56rem; white-space: normal; }
   #r2-progress-grid .r1-eg__row { height: 34px; }
+  #r2-progress-grid .r1-eg__cell { aspect-ratio: auto; }
   #r2-progress-grid .r2-mechanism-cell { min-height: 2.8rem; padding: 1px 0; font-size: 0.44rem; }
   .r2-tabs { gap: 0.25rem; }
   .r2-tab { padding: 0.4rem 0.65rem; }
@@ -150,8 +151,8 @@
 .r2-env-portal-demo, .r2-env-death-demo, .r2-env-freeze-demo, .r2-env-rotate-demo { display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; min-height: 3.5rem; color: #29374b; font-size: 0.7rem; font-weight: 700; text-align: center; }
 .r2-env-portal-symbol { display: block; width: 2rem; height: 2rem; border: 4px solid #7626c8; border-radius: 50%; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px #7626c8; }
 .r2-env-portal-demo > i { position: relative; flex: 1; border-top: 2px dashed #7626c8; }
-/* Arrowhead drawn as a chevron centred on the dashed line (a "›" glyph sat
-   below it: a text glyph's box is not centred on its stroke). */
+/* Arrowhead drawn as a chevron centered on the dashed line (a "›" glyph sat
+   below it: a text glyph's box is not centered on its stroke). */
 .r2-env-portal-demo > i::after {
   content: ""; position: absolute; right: 1px; top: -6px;
   width: 8px; height: 8px; border-top: 2px solid #7626c8; border-right: 2px solid #7626c8;
@@ -322,7 +323,7 @@
 }
 
 /* Per-maze grid (v2_r2_progress_grid.js): the representation keys sit
-   centred above the grid, with one sentence saying what to see. */
+   centered above the grid, with one sentence saying what to see. */
 .r2-eg__buttons { justify-content: center; margin: 0.4rem 0 1rem; }
 .r2-eg__note {
   max-width: 70ch; min-height: 3em; margin: 0 auto 1.2rem;

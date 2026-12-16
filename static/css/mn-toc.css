@@ -22,8 +22,7 @@
     position: sticky;
     top: 52px;
     height: 0;
-    /* Stays beside the content on very wide windows rather than drifting
-       to the far edge of the screen. 576px is half the widest content. */
+    /* 576px is half the widest content. */
     margin-left: max(16px, calc(50% - 576px - 24px - var(--toc-w)));
     width: var(--toc-w);
     z-index: 900; /* under the header (1000) and the drawer (2000) */

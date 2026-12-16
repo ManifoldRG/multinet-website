@@ -16,9 +16,9 @@
   "use strict";
 
   var BRAND = {
-    "GPT-6 Astra":     { colour: "#10A37F", logo: "openai.svg" },
-    "Claude Opus 5.5": { colour: "#9C4A2F", logo: "claude.svg" },
-    "Kimi K3":         { colour: "#000000", logo: "kimi.svg" }
+    "GPT-6 Astra":     { color: "#10A37F", logo: "openai.svg" },
+    "Claude Opus 5.5": { color: "#9C4A2F", logo: "claude.svg" },
+    "Kimi K3":         { color: "#000000", logo: "kimi.svg" }
   };
 
   function esc(s) {
@@ -82,7 +82,7 @@
         group("image", "From images", image, imageTotal) +
       "</div>" +
       '<div class="r1-rc__foot r2-rc__hint"><i class="fas fa-sync-alt" aria-hidden="true"></i> ' +
-        '<span class="r2-rc__hint-hover">Hover</span><span class="r2-rc__hint-tap">Tap</span> for progress, steps and tokens</div>' +
+        '<span class="r2-rc__hint-hover">Hover</span><span class="r2-rc__hint-tap">Tap</span> for progress, actions and tokens</div>' +
     "</div>";
   }
 
@@ -105,7 +105,7 @@
     var ended = unsolved === 0 ? "No unsolved episodes" :
       unsolved + " unsolved: " + [
         stalls ? stalls + " stalled" : null,
-        caps ? caps + " hit the move cap" : null
+        caps ? caps + " hit the action cap" : null
       ].filter(Boolean).join(" · ");
 
     return '<div class="r2-rc__face r2-rc__face--back" aria-hidden="true">' +
@@ -114,9 +114,9 @@
         '<colgroup><col class="r2-rc__col-label"><col><col><col><col></colgroup>' +
         "<thead><tr><th></th>" +
           '<th scope="col"><button type="button" class="r1-rc__what" data-metric="progress">Progress</button></th>' +
-          '<th scope="col"><button type="button" class="r1-rc__what" data-metric="steps">Steps</button></th>' +
+          '<th scope="col"><button type="button" class="r1-rc__what" data-metric="steps">Actions</button></th>' +
           '<th scope="col"><button type="button" class="r1-rc__what" data-metric="tokens">Tokens / new tile</button></th>' +
-          '<th scope="col"><button type="button" class="r1-rc__what" data-metric="noeffect">No-effect</button></th>' +
+          '<th scope="col"><button type="button" class="r1-rc__what" data-metric="noeffect">Wasted actions</button></th>' +
         "</tr></thead>" +
         "<tbody>" + rows + "</tbody>" +
       "</table>" +
@@ -131,10 +131,10 @@
       key: "solved",
       title: "Episodes solved",
       body: "Each model played the same 15 mazes in each of the five representations, so 75 episodes in all. " +
-            "An episode is solved when the agent reaches the goal before either limit ends it: the move cap, " +
-            "or the stall watchdog, which ends an episode after 30 moves in a row that reach no new state " +
+            "An episode is solved when the agent reaches the goal before either limit ends it: the action cap, " +
+            "or the stall limit: 30 actions in a row without reaching a new state " +
             "(position, inventory, doors, gates or switches).",
-      formula: 'Move cap = 3 &times; moves in the shortest solution',
+      formula: 'Action cap = 3 &times; actions in the shortest solution',
       k: "Dots",
       v: "15 mazes",
       note: "One dot per maze, filled if the model solved it in that representation."
@@ -154,33 +154,32 @@
     },
     {
       key: "steps",
-      title: "Average steps before the episode ended",
-      body: "Moves made before the episode ended, averaged over the 15 mazes. An episode ends when the model " +
-            "reaches the goal, hits the move cap, or makes 30 moves in a row that change nothing about its " +
-            "position, inventory or the mechanisms - the stall watchdog.",
-      formula: 'Steps = <span class="frac"><span class="top">moves taken across all episodes</span>' +
+      title: "Average actions before the episode ended",
+      body: "Actions taken before the episode ended, averaged over the 15 mazes. An episode ends when the model " +
+            "reaches the goal, hits the action cap, or hits the stall limit: 30 actions in a row without " +
+            "reaching a new state.",
+      formula: 'Actions = <span class="frac"><span class="top">actions taken across all episodes</span>' +
                '<span class="bot">episodes</span></span>',
       k: "Cap",
       v: "3&times; shortest",
-      note: "Each maze's move cap is three times its shortest solution."
+      note: "Each maze's action cap is three times its shortest solution."
     },
     {
       key: "tokens",
       title: "Tokens per new tile reached",
-      body: "Output tokens, including reasoning, spent for each tile the model reached for the first time - " +
-            "what one unit of exploration cost. Pooled over the 15 episodes in that representation.",
+      body: "Output tokens, including reasoning, per new tile reached. Pooled over the 15 episodes in that representation.",
       formula: 'Cost = <span class="frac"><span class="top">output tokens generated</span>' +
                '<span class="bot">new tiles reached</span></span>',
       k: "Range",
       v: "193 to 46k",
-      note: "GPT-6 Astra in ASCII to Kimi K3 in 3D - over two hundredfold for the same mazes."
+      note: "From 193 (GPT-6 Astra, ASCII) to about 46,000 (Kimi K3, 3D)."
     },
     {
       key: "noeffect",
-      title: "Actions that changed nothing",
+      title: "Wasted actions",
       body: "The share of actions that didn&rsquo;t change the environment state: walking into a wall, " +
             "picking up nothing, toggling nothing, or declaring the maze done when it isn&rsquo;t.",
-      formula: 'No-effect rate = <span class="frac"><span class="top">actions leaving the state unchanged</span>' +
+      formula: 'Wasted actions = <span class="frac"><span class="top">actions leaving the state unchanged</span>' +
                '<span class="bot">actions taken</span></span>',
       k: "Highest",
       v: "14%",
@@ -202,7 +201,7 @@
       "</div>";
     }).join("");
     return '<details class="r1-mdefs" id="r2-metric-defs">' +
-      '<summary><span class="r1-mdefs__btn">Show the formulae</span></summary>' +
+      '<summary><span class="r1-mdefs__btn">How these are calculated</span></summary>' +
       '<div class="r1-mdefs__grid">' + items + "</div>" +
     "</details>";
   }
@@ -214,13 +213,13 @@
     });
 
     var cards = models.map(function (m) {
-      var b = BRAND[m.name] || { colour: "#64748b", logo: null };
+      var b = BRAND[m.name] || { color: "#64748b", logo: null };
       var mark = b.logo
         ? '<span class="r1-rc__logo" style="--logo:url(\'' +
             new URL("static/images/logos/" + b.logo, document.baseURI).href + '\')"></span>'
         : "";
-      return '<div class="r2-rc" style="--c:' + b.colour + '" tabindex="0" role="button" aria-pressed="false" ' +
-          'aria-label="' + esc(m.name) + ' results - press to flip for progress, steps and tokens">' +
+      return '<div class="r2-rc" style="--c:' + b.color + '" tabindex="0" role="button" aria-pressed="false" ' +
+          'aria-label="' + esc(m.name) + ' results. Press for progress, actions and tokens.">' +
         '<div class="r2-rc__inner">' + front(m, data, mark) + back(m, data, mark) + "</div>" +
       "</div>";
     }).join("");

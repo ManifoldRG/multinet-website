@@ -4,7 +4,7 @@
    The early preview's every-episode grid (.r1-eg in
    r1-components.css), one representation at a time: rows are
    models, columns are the 15 mazes ranked by the length of their
-   shortest solution, colour is progress, a star is a solve. The
+   shortest solution, color is progress, a star is a solve. The
    mechanism strips underneath say which of the four added
    mechanisms each maze has.
 
@@ -16,7 +16,7 @@
   var INTERFACES = [
     { key: "Coords", label: "Coordinates",
       note: "GPT-6 Astra and Claude Opus 5.5 solve all 15 mazes. Kimi K3 solves 13, " +
-            "missing two of the 75-move mazes with portals, rotating and frozen tiles." },
+            "missing two of the 75-action mazes with portals, rotating and frozen tiles." },
     { key: "ASCII", label: "ASCII",
       note: "Only one episode goes unsolved: Kimi K3 on the portals + death + frozen maze, " +
             "after getting two thirds of the way." },
@@ -26,8 +26,8 @@
       note: "Claude Opus 5.5 solves 11 and GPT-6 Astra 12, and every maze " +
             "they miss has rotating or frozen tiles. Kimi K3 solves none, though it gets more than halfway on three." },
     { key: "3D", label: "3D view + map",
-      note: "GPT-6 Astra and Claude Opus 5.5 solve every maze - " +
-            "more than with the 2D overhead image. Kimi K3 solves none, and never gets more than 28% of the way." }
+      note: "GPT-6 Astra and Claude Opus 5.5 solve all 15 mazes, more than in 2D. " +
+            "Kimi K3 solves none, and never gets more than 28% of the way." }
   ];
   var DEFAULT = "2D";
 
@@ -69,8 +69,8 @@
       var cells = data.mazes.map(function (maze, i) {
         var r = data.interfaces[iface][mi][i];
         var fill = r.solved ? SOLVED.fill : binFor(r.progress).fill;
-        var title = plain(maze) + " · shortest solution " + maze.bfs + " moves · " +
-          (r.solved ? "solved in " + r.steps + " moves" : Math.round(r.progress * 100) + "% of the way, " + r.steps + " moves");
+        var title = plain(maze) + " · shortest solution " + maze.bfs + " actions · " +
+          (r.solved ? "solved in " + r.steps + " actions" : Math.round(r.progress * 100) + "% of the way, " + r.steps + " actions");
         return '<span class="r1-eg__cell' + (r.solved ? " is-solved" : "") + '" style="--f:' + fill +
           '" title="' + title + '">' + (r.solved ? "&#9733;" : "") + "</span>";
       }).join("");
@@ -97,7 +97,7 @@
         rows + strips +
         '<div class="r1-eg__label"></div>' +
         '<div class="r1-eg__axis">' + ticks +
-          '<span class="r1-eg__axistitle">moves in the shortest solution</span>' +
+          '<span class="r1-eg__axistitle">actions in the shortest solution</span>' +
         "</div>" +
       "</div>";
   }

@@ -773,10 +773,7 @@
   place-items: center;
 }
 
-/* State is carried by a full accent-tinted border and a wash of the same
-   colour, not a bar on one edge - the same idiom the site's cards use, and
-   symmetric on all four sides. One variable, so the fail case is a colour
-   swap rather than a second rule set. */
+/* --accent sets pass/fail color. */
 #end .panel {
   --state: var(--green);
   width: 100%;
@@ -843,8 +840,6 @@
 #end-score .score.bad { color: var(--red); }
 
 .play-host .compare {
-  /* Two even columns, each centred over its own header, so the table reads
-     as a pair of aligned lists rather than one ragged left edge. */
   width: min(100%, 460px);
   table-layout: fixed;
   border-collapse: collapse;

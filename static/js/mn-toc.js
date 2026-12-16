@@ -12,7 +12,7 @@
 
   // A clicked entry stays marked until the reader scrolls on. Sections near
   // the end of the page may not be able to reach the top of a tall window,
-  // and would otherwise hand the mark to a neighbour.
+  // and would otherwise hand the mark to a neighbor.
   var clicked = null;
   var queued = false;
 
