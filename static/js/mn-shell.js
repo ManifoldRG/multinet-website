@@ -58,7 +58,7 @@
   var PREPRINT = "https://arxiv.org/abs/2611.33162";
   // The current release's paper, hosted on this site. Also linked from
   // index.html's hero, findings and footer.
-  var PAPER = url("static/pdfs/MultiNet_v2.0_First_Multi-domain_Projections.pdf");
+  var PAPER = url("paper.pdf");
   var EARLY = url("static/pages/Multinetv2r1.html");
 
   // ---- The whole site, in one tree ----------------------------------------
