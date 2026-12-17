@@ -10,6 +10,10 @@
   // browser blocks the call before it leaves the machine.
   const API_DEFAULT = "https://multinet-maze-629742132540.us-central1.run.app";
   const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
+  // R1 Results page keeps the legacy R1 maze set; everything else is Mechanics-15.
+  const RELEASE =
+    document.body.getAttribute("data-play-release") ||
+    (document.body.getAttribute("data-mn-page") === "v2r1" ? "r1" : "r2");
   const FACING = ["East", "South", "West", "North"];
   const FACING_ARROW = ["→", "↓", "←", "↑"];
 
@@ -132,7 +136,7 @@
       chirp(1500, 2100, 48, 0.38, 0.01, 0.8),
       sine(2400, 30, 0.12, 0.02, 0.9),
     );
-    // Soft “bonk” — cute reject, not a thud
+    // Rejected-move sound.
     const wall = mix(
       sine(340, 90, 0.38, 0.02, 0.7),
       chirp(720, 480, 70, 0.28, 0.02, 0.75),
@@ -144,7 +148,7 @@
       sine(1960, 140, 0.28, 0.08, 0.6),
       sine(2940, 100, 0.12, 0.12, 0.7),
     );
-    // Door open — light rising shimmer, not a rumble
+    // Door-open sound.
     const door = mix(
       chirp(620, 980, 160, 0.35, 0.03, 0.55),
       sine(1310, 120, 0.22, 0.08, 0.6),
@@ -190,6 +194,15 @@
       sine(1800, 55, 0.14, 0.04, 0.8),
       lowpass(noise(70, 0.1, 0.02, 0.75, 7), 0.4),
     );
+    const warp = mix(
+      chirp(520, 1240, 160, 0.4, 0.03, 0.5),
+      sine(1560, 80, 0.22, 0.06, 0.7),
+    );
+    const kill = mix(
+      chirp(520, 90, 240, 0.42, 0.03, 0.5),
+      sine(90, 220, 0.4, 0.02, 0.6),
+      lowpass(noise(200, 0.22, 0.02, 0.65, 9), 0.18),
+    );
 
     return {
       step,
@@ -202,6 +215,8 @@
       success,
       restart: whoosh,
       navigate,
+      warp,
+      kill,
     };
   }
 
@@ -289,6 +304,10 @@
     yellow: "#ffe119",
     grey: "#a9a9a9",
     gray: "#a9a9a9",
+    dark_red: "#99242c",
+    light_blue: "#aad2ff",
+    orange: "#ffa840",
+    cyan: "#00dcdc",
   };
 
   const KEY_TO_ACTION = {
@@ -305,15 +324,32 @@
     backspace: "DONE",
   };
 
+  // The five representations, in the order the rest of the page lists them.
+  // Only shown where the API lets the player switch (the multi-domain mazes).
+  const MODES = [
+    { id: "coords", label: "Coordinates" },
+    { id: "ascii", label: "ASCII" },
+    { id: "json", label: "JSON" },
+    { id: "2d", label: "2D image" },
+    { id: "3d", label: "3D view + map" },
+  ];
+
   const els = {
+    modes: document.getElementById("play-modes"),
+    startMap: document.getElementById("start-map"),
+    startMapImg: document.getElementById("start-map-img"),
     error: document.getElementById("error"),
     splash: document.getElementById("splash"),
     card: document.getElementById("card"),
     end: document.getElementById("end"),
     grid: document.getElementById("grid"),
+    textPane: document.getElementById("text-pane"),
+    textPaneBody: document.getElementById("text-pane-body"),
     taskId: document.getElementById("task-id"),
     taskText: document.getElementById("task-text"),
     progress: document.getElementById("progress"),
+    moves: document.getElementById("moves"),
+    stall: document.getElementById("stall"),
     facing: document.getElementById("facing"),
     carrying: document.getElementById("carrying"),
     controls: document.getElementById("controls"),
@@ -384,6 +420,8 @@
         else if (effect.kind === "flash") waiters.push(this.flash(effect));
         else if (effect.kind === "fade") waiters.push(this.fade(effect));
         else if (effect.kind === "press") waiters.push(this.press(effect));
+        else if (effect.kind === "kill") waiters.push(this.kill(effect));
+        else if (effect.kind === "warp") waiters.push(this.warp(effect));
       }
       return Promise.all(waiters);
     },
@@ -515,6 +553,99 @@
         requestAnimationFrame(tick);
       });
     },
+    kill(effect) {
+      if (!this.layer) return Promise.resolve();
+      const duration = Math.max(1, effect.durationMs || 480);
+      const veil = document.createElement("div");
+      veil.style.cssText =
+        "position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:rgba(160,16,16,0)";
+      const hit = this.placeCell(effect);
+      hit.style.mixBlendMode = "screen";
+      const mark = document.createElement("div");
+      mark.style.cssText = "position:absolute;inset:0;";
+      for (const rot of ["45deg", "-45deg"]) {
+        const bar = document.createElement("div");
+        bar.style.cssText =
+          `position:absolute;left:50%;top:22%;width:3px;height:56%;background:rgba(255,90,90,0.95);transform:translateX(-50%) rotate(${rot});transform-origin:center center;`;
+        mark.appendChild(bar);
+      }
+      hit.appendChild(mark);
+      const spawn = effect.dest ? this.placeCell({ ...effect, cell: effect.dest }) : null;
+      if (spawn) spawn.style.mixBlendMode = "screen";
+      this.layer.appendChild(veil);
+      this.layer.appendChild(hit);
+      if (spawn) this.layer.appendChild(spawn);
+      const start = performance.now();
+      return new Promise((resolve) => {
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          veil.style.background = t < 0.45
+            ? `rgba(160,16,16,${0.45 * (1 - t / 0.45)})`
+            : "rgba(160,16,16,0)";
+          const die = Math.sin(Math.min(1, t / 0.5) * Math.PI);
+          hit.style.background = `rgba(220,40,40,${0.7 * die})`;
+          mark.style.opacity = t < 0.55 ? String(1 - t / 0.55) : "0";
+          if (spawn) {
+            const respawn = t > 0.35 ? Math.sin(((t - 0.35) / 0.65) * Math.PI) : 0;
+            spawn.style.background = `rgba(255,210,180,${0.6 * respawn})`;
+          }
+          if (t < 1) requestAnimationFrame(tick);
+          else {
+            veil.remove();
+            hit.remove();
+            if (spawn) spawn.remove();
+            resolve();
+          }
+        };
+        requestAnimationFrame(tick);
+      });
+    },
+    warp(effect) {
+      if (!this.layer) return Promise.resolve();
+      const duration = Math.max(1, effect.durationMs || 300);
+      const origin = this.placeCell(effect);
+      origin.style.mixBlendMode = "screen";
+      const land = effect.dest ? this.placeCell({ ...effect, cell: effect.dest }) : null;
+      if (land) land.style.mixBlendMode = "screen";
+      const beam = document.createElement("div");
+      if (effect.dest) {
+        const gridW = Math.max(1, effect.gridW || 1);
+        const gridH = Math.max(1, effect.gridH || 1);
+        const [x0, y0] = effect.cell;
+        const [x1, y1] = effect.dest;
+        const cx0 = ((x0 + 0.5) / gridW) * 100;
+        const cy0 = ((y0 + 0.5) / gridH) * 100;
+        const dx = ((x1 + 0.5) / gridW) * 100 - cx0;
+        const dy = ((y1 + 0.5) / gridH) * 100 - cy0;
+        const len = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx) * (180 / Math.PI);
+        beam.style.cssText =
+          `position:absolute;left:${cx0}%;top:${cy0}%;width:${len}%;height:2px;background:rgba(160,200,255,0.85);transform-origin:0 50%;transform:rotate(${ang}deg);pointer-events:none;`;
+        this.layer.appendChild(beam);
+      }
+      this.layer.appendChild(origin);
+      if (land) this.layer.appendChild(land);
+      const start = performance.now();
+      return new Promise((resolve) => {
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          origin.style.background = `rgba(170,120,255,${0.65 * Math.sin(Math.min(1, t / 0.65) * Math.PI)})`;
+          if (land) {
+            const landT = Math.max(0, (t - 0.2) / 0.8);
+            land.style.background = `rgba(80,210,255,${0.65 * Math.sin(landT * Math.PI)})`;
+          }
+          beam.style.opacity = t < 0.85 ? String(1 - t) : "0";
+          if (t < 1) requestAnimationFrame(tick);
+          else {
+            origin.remove();
+            if (land) land.remove();
+            beam.remove();
+            resolve();
+          }
+        };
+        requestAnimationFrame(tick);
+      });
+    },
   };
 
   const playHost = document.getElementById("play-host");
@@ -527,6 +658,7 @@
   let busy = false;
   let overlayMode = null; // "settings" | "model" | null
   let cachedSettings = null;
+  let startMap = null; // 3D: the top-down map of the maze at the start
   let hostFocused = !focusKeyboard;
   let hostVisible = true;
 
@@ -586,6 +718,12 @@
     }
     if (kind === "goal") {
       return `<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="8" rx="2" fill="none" stroke="${c}" stroke-width="2"/><path d="M12 12v5M9 20h6" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/></svg>`;
+    }
+    if (kind === "teleport") {
+      return `<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="${c}" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="${c}" stroke-width="2"/></svg>`;
+    }
+    if (kind === "rotate") {
+      return `<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h10M13 7l5 5-5 5" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
     if (kind === "block") {
       return `<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="${c}" stroke-width="2"/></svg>`;
@@ -649,13 +787,72 @@
     if (els.overlayBody) els.overlayBody.innerHTML = "";
   }
 
+  function axisIsEditable(settings, axis) {
+    // The API marks each axis; older APIs only had the one flag, and only the
+    // axis with choices (play_mode) could change.
+    if (typeof axis.editable === "boolean") return axis.editable;
+    return !!settings.editable && Array.isArray(axis.choices) && axis.choices.length > 0;
+  }
+
+  function availableModes() {
+    const axis = ((cachedSettings && cachedSettings.axes) || []).find((a) => a.attr === "play_mode");
+    return axis && axisIsEditable(cachedSettings, axis) ? axis.choices || [] : null;
+  }
+
+  // Representation buttons above the board. Hidden where the view is fixed
+  // (the early preview's mazes); a mode this server cannot draw is disabled.
+  function renderModes() {
+    if (!els.modes) return;
+    const available = availableModes();
+    if (!available) {
+      els.modes.hidden = true;
+      return;
+    }
+    els.modes.hidden = false;
+    if (!els.modes.childElementCount) {
+      MODES.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "r1-reel-clip";
+        btn.dataset.mode = m.id;
+        btn.textContent = m.label;
+        btn.onclick = () => switchMode(m.id);
+        els.modes.appendChild(btn);
+      });
+    }
+    const current = view && view.playMode;
+    els.modes.querySelectorAll("button").forEach((btn) => {
+      const on = btn.dataset.mode === current;
+      const ok = available.includes(btn.dataset.mode);
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.disabled = !ok;
+      btn.title = ok ? "" : "Not available right now";
+    });
+  }
+
+  function switchMode(mode) {
+    if (!gameId || (view && view.playMode === mode)) return;
+    if (!playing) beginPlay();
+    withBusy(async () => {
+      const data = await api(`/api/game/${gameId}/play-mode`, { mode });
+      fx.clear();
+      closeOverlay();
+      if (data.settings) cachedSettings = data.settings;
+      if (els.error) els.error.style.display = "none";
+      sounds.play("navigate"); // not awaited: a blocked AudioContext must not hold the switch
+      await render(null, data.view);
+    });
+    if (playHost) playHost.focus({ preventScroll: true });
+  }
+
   function renderSettingsBody(settings) {
     cachedSettings = settings;
-    const editable = !!settings.editable;
     const rows = (settings.axes || [])
       .map((axis) => {
-        const rowClass = editable ? "settings-row is-editable" : "settings-row";
-        const title = editable ? ` title="Press ${escapeHtml(axis.key)} to cycle"` : "";
+        const canEdit = axisIsEditable(settings, axis);
+        const rowClass = canEdit ? "settings-row is-editable" : "settings-row";
+        const title = canEdit ? ` title="Press ${escapeHtml(axis.key)} to cycle"` : "";
         return (
           `<div class="${rowClass}" data-setting-key="${escapeHtml(axis.key)}"${title}>` +
           `<span class="settings-key">${escapeHtml(axis.key)}</span>` +
@@ -803,8 +1000,11 @@
   if (els.overlayBody) {
     els.overlayBody.addEventListener("click", (ev) => {
       const row = ev.target.closest("[data-setting-key]");
-      if (!row || !cachedSettings || !cachedSettings.editable) return;
-      cycleSetting(row.getAttribute("data-setting-key"));
+      if (!row || !cachedSettings) return;
+      const key = row.getAttribute("data-setting-key");
+      const axis = (cachedSettings.axes || []).find((a) => String(a.key) === String(key));
+      if (!axis || !axisIsEditable(cachedSettings, axis)) return;
+      cycleSetting(key);
     });
   }
   if (els.endDownload) els.endDownload.onclick = () => downloadTrajectory();
@@ -813,6 +1013,26 @@
     el.innerHTML =
       `<span class="stat-label">${label}</span>` +
       `<span class="stat-value">${valueHtml}</span>`;
+  }
+
+  function budgetColor(fraction, forceWarn) {
+    if (forceWarn) return "#ffc430";
+    if (fraction < 0.3) return "#ff4856";
+    if (fraction < 0.5) return "#ffc430";
+    return "#40ff8c";
+  }
+
+  // Desktop-matching drain bar: count + rounded track filled to remaining/total.
+  function setBudgetStat(el, label, remaining, total, forceWarn) {
+    const frac = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 0;
+    const color = budgetColor(frac, forceWarn);
+    el.innerHTML =
+      `<span class="stat-label">${label}</span>` +
+      `<span class="stat-budget">` +
+      `<span class="stat-budget-count" style="color:${color}">${remaining}</span>` +
+      `<span class="stat-budget-track">` +
+      `<span class="stat-budget-fill" style="width:${(frac * 100).toFixed(1)}%;background:${color}"></span>` +
+      `</span></span>`;
   }
 
   function renderProgress(progress) {
@@ -855,7 +1075,7 @@
       ? "You solved it!"
       : v.endReason === "stalled"
         ? "Stalled"
-        : "Out of steps";
+        : "Out of actions";
 
     // The end screen is kept minimal: the maze description, the difficulty
     // tier and the trajectory download are all optional markup now, so guard
@@ -874,18 +1094,17 @@
     }
 
     els.endSteps.textContent = success
-      ? `Completed in ${v.stepCount} steps`
-      : `Used ${v.stepCount} / ${v.maxSteps} steps`;
+      ? `Completed in ${v.stepCount} actions`
+      : `Used ${v.stepCount} / ${v.maxSteps} actions`;
 
-    // How the run compares to the oracle, as a sentence. No score: a
-    // percentage invites optimising the number rather than reading the maze.
+    // Compare with the shortest solution.
     const opt = v.comparison.optimalSteps;
     const over = v.stepCount - opt;
     els.endScore.textContent = !success
-      ? `The optimal solution takes ${opt} steps.`
+      ? `The optimal solution takes ${opt} actions.`
       : over > 0
-        ? `You took ${over} ${over === 1 ? "step" : "steps"} more than the optimal steps required to solve this maze.`
-        : "You matched the optimal steps required to solve this maze.";
+        ? `You took ${over} ${over === 1 ? "action" : "actions"} more than the optimal number required to solve this maze.`
+        : "You matched the optimal number of actions required to solve this maze.";
 
     const models = v.comparison.models;
     const beatAll =
@@ -897,7 +1116,7 @@
       frame = "You beat every model on this maze.";
       frameClass = "good";
     } else if (success && anySolved) {
-      frame = "How you stacked up against the models";
+      frame = "Your run and the models";
     } else if (success) {
       frame = "None of the models solved this one.";
       frameClass = "good";
@@ -908,17 +1127,17 @@
     els.endFrame.className = frameClass;
 
     const youDetail = success
-      ? `${v.stepCount} steps  -  solved`
-      : `${v.stepCount} steps  -  failed`;
+      ? `${v.stepCount} actions, solved`
+      : `${v.stepCount} actions, failed`;
     const rows = [[ "You", youDetail, "you", success ? "ok-result" : "fail-result" ]].concat(
       models.map((m) => {
-        let detail = `${m.steps} steps`;
+        let detail = `${m.steps} actions`;
         let resultClass = "fail-result";
         if (m.success) {
           resultClass = "ok-result";
-          if (success && v.stepCount < m.steps) detail += "  -  you were faster";
-          else if (success && v.stepCount === m.steps) detail += "  -  tied";
-          else detail += "  -  solved";
+          if (success && v.stepCount < m.steps) detail += ", you were faster";
+          else if (success && v.stepCount === m.steps) detail += ", tied";
+          else detail += ", solved";
         }
         return [m.displayName, detail, "", resultClass];
       }),
@@ -960,6 +1179,24 @@
     });
   }
 
+  function renderTextPane(sections) {
+    if (!els.textPaneBody) return;
+    // The model gets the initial maze first, then the current observation. A
+    // player needs the part that changes, so it goes on top; both stay shown.
+    const ordered = (sections || []).slice().sort(
+      (x, y) => /^current/i.test(y.title || "") - /^current/i.test(x.title || ""),
+    );
+    els.textPaneBody.innerHTML = ordered
+      .map(
+        (sec) =>
+          `<section class="text-pane-section">` +
+          `<h4>${escapeHtml(sec.title)}</h4>` +
+          `<pre>${escapeHtml(sec.text || "")}</pre>` +
+          `</section>`,
+      )
+      .join("");
+  }
+
   async function render(nextTask, nextView, opts = {}) {
     task = nextTask || task;
     view = nextView;
@@ -973,11 +1210,37 @@
         ? `${task.taskId} · ${task.taskIndex + 1} / ${task.taskCount}`
         : task.instruction;
     }
-    if (els.grid.src !== view.gridImage) {
+
+    // Desktop parity: coords/ascii/json replace the grid with model text.
+    const textOnly = view.observation === "text_only";
+    if (els.textPane) els.textPane.hidden = !textOnly;
+    if (els.grid) els.grid.hidden = !!textOnly;
+    if (textOnly) {
+      renderTextPane(view.textSections);
+      await new Promise((r) => requestAnimationFrame(r));
+    } else if (view.gridImage && els.grid.src !== view.gridImage) {
       els.grid.src = view.gridImage;
       await waitForGrid();
     } else {
       await new Promise((r) => requestAnimationFrame(r));
+    }
+
+    // 3D: the map of the maze at the start, as the models had it. It comes with
+    // the responses that (re)load a maze, not with every move.
+    if ("startMapImage" in view) startMap = view.startMapImage || null;
+    if (els.startMap) {
+      const showMap = !!startMap && view.playMode === "3d";
+      els.startMap.hidden = !showMap;
+      if (showMap && els.startMapImg && els.startMapImg.src !== startMap) els.startMapImg.src = startMap;
+    }
+    renderModes();
+
+    setBudgetStat(els.moves, "Actions", view.movesRemaining, view.maxSteps, false);
+    if (view.stallRemaining != null && view.stallK != null) {
+      setBudgetStat(els.stall, "Until stall", view.stallRemaining, view.stallK, true);
+      els.stall.style.display = "";
+    } else {
+      els.stall.style.display = "none";
     }
 
     const dir = FACING[view.facing];
@@ -1054,7 +1317,9 @@
       const data = await api(`/api/game/${gameId}/navigate`, { delta: -1 });
       fx.clear();
       closeOverlay();
-      cachedSettings = null;
+      // /navigate returns no settings; fetch them so the representation
+      // buttons (which read the settings) stay up on the new maze.
+      cachedSettings = await api(`/api/game/${gameId}/settings`).catch(() => null);
       await sounds.play(data.sfx);
       render(data.task, data.view);
       syncUrl();
@@ -1065,7 +1330,9 @@
       const data = await api(`/api/game/${gameId}/navigate`, { delta: 1 });
       fx.clear();
       closeOverlay();
-      cachedSettings = null;
+      // /navigate returns no settings; fetch them so the representation
+      // buttons (which read the settings) stay up on the new maze.
+      cachedSettings = await api(`/api/game/${gameId}/settings`).catch(() => null);
       await sounds.play(data.sfx);
       render(data.task, data.view);
       syncUrl();
@@ -1111,11 +1378,10 @@
       if (
         overlayMode === "settings" &&
         cachedSettings &&
-        cachedSettings.editable &&
-        /^[1-9]$/.test(ev.key)
+        /^[0-9]$/.test(ev.key)
       ) {
         const axis = (cachedSettings.axes || []).find((a) => String(a.key) === ev.key);
-        if (axis) {
+        if (axis && axisIsEditable(cachedSettings, axis)) {
           ev.preventDefault();
           cycleSetting(ev.key);
         }
@@ -1162,22 +1428,39 @@
     try {
       const params = new URLSearchParams(location.search);
       let taskId = params.get("task");
-      if (!taskId) {
-        const res = await fetch(API + "/api/game/tasks");
-        const data = await res.json();
-        taskId = data.tasks[0].taskId;
+      // Links shared before the multi-domain release point at the homepage
+      // with an early preview maze in them: send them to the early preview's
+      // page, which still plays those mazes.
+      if (taskId && RELEASE === "r2" && /^r1_/.test(taskId)) {
+        const early = new URL("static/pages/Multinetv2r1.html", document.baseURI);
+        params.forEach((v, k) => early.searchParams.set(k, v));
+        early.hash = "play-the-maze";
+        location.replace(early.href);
+        return;
       }
-      const data = await api("/api/game/start", { taskId });
+      const firstTask = async () => {
+        const res = await fetch(API + "/api/game/tasks?release=" + encodeURIComponent(RELEASE));
+        const list = await res.json();
+        return list.tasks[0].taskId;
+      };
+      if (!taskId) taskId = await firstTask();
+      let data;
+      try {
+        data = await api("/api/game/start", { taskId, release: RELEASE });
+      } catch (err) {
+        // A stale or mistyped ?task= link: open the first maze instead.
+        if (!params.get("task")) throw err;
+        data = await api("/api/game/start", { taskId: await firstTask(), release: RELEASE });
+      }
       gameId = data.gameId;
       cachedSettings = data.settings || null;
       render(data.task, data.view);
       els.splash.classList.add("show");
     } catch (err) {
-      // Visitor-facing. The operator detail goes to the console, not the page -
-      // this text is what someone sees if the backend is down on launch day.
+      // Shown when the API is down. The operator detail goes to the console.
       els.error.style.display = "block";
       els.error.textContent =
-        "The playable maze is unavailable right now. The failure replays above " +
+        "The playable maze is unavailable right now. The replays above " +
         "show the same mazes being attempted by frontier models.";
       console.error(
         "[MultiNet demo] Could not reach the maze API at " + API + " - " + (err.message || err) +

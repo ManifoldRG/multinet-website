@@ -6,7 +6,7 @@
    appears on every page; page-specific styles stay inline in each
    page's own <style> block.
 
-   Markup and behaviour: static/js/mn-shell.js
+   Markup and behavior: static/js/mn-shell.js
    ============================================================ */
 
 body {
@@ -15,14 +15,7 @@ body {
 }
 
 /* ============================================================
-   Header - a compact pinned cluster
-
-   Brand and menu button, nothing else. Every link this used to
-   carry lives in the drawer, so duplicating them here only cost
-   width - and being narrow is what lets the bar stay pinned
-   without sitting on top of the page the way a full-width bar
-   riding down it did.
-
+   Header
    Markup: mn-shell.js
    ============================================================ */
 .mn-hdr {
@@ -33,11 +26,7 @@ body {
   background: rgba(255, 255, 255, 0.7);
   backdrop-filter: saturate(190%) blur(20px);
   -webkit-backdrop-filter: saturate(190%) blur(20px);
-  /* No bottom border or drop shadow by default. Against the pale banner
-     directly beneath it, a white hairline reads as a gap and the drop shadow
-     tints the banner's top edge - together they look like the two surfaces
-     have failed to meet. The bar only needs to lift off the page once it is
-     actually floating over content, which is what .is-stuck is for. */
+  /* Shadow only once scrolled. */
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition: box-shadow 0.2s ease;
 }
@@ -57,11 +46,7 @@ body {
 }
 
 .mn-hdr__inner {
-  /* Matches .lp-wrap (1060px + 1.5rem padding) so the brand starts on the
-     same line as the page's text and the nav ends on the same line as its
-     right edge. Aligning to the content beats aligning to the viewport:
-     symmetric-but-wider still reads as misaligned because nothing in the bar
-     lines up with anything below it. */
+  /* Matches .lp-wrap width. */
   max-width: 1060px;
   margin: 0 auto;
   padding: 0.4rem 1.5rem;
@@ -71,10 +56,6 @@ body {
   gap: 0.5rem;
 }
 
-/* Shortcuts sit hard right, so the brand and the actions occupy opposite
-   ends and the eye is not asked to scan a single undifferentiated row.
-   A segmented control, not three buttons: one quiet track, and a pill that
-   slides to whatever is being pointed at. */
 .mn-hdr__nav {
   position: relative;
   margin-left: auto;
@@ -121,7 +102,7 @@ body {
 
 /* The Academicons arXiv mark is drawn in hairlines, so at the bar's 60%
    icon opacity it all but disappears. Full strength, a touch larger, and a
-   stroke in the text colour to give its lines some weight - wherever it is
+   stroke in the text color to give its lines some weight - wherever it is
    used (bar, drawer, hero button). */
 .ai-arxiv { font-size: 1.1em; -webkit-text-stroke: 0.7px currentColor; }
 .mn-hdr__seg i.ai-arxiv { font-size: 1em; opacity: 1; }
@@ -137,9 +118,7 @@ body {
 /* Abbreviated labels only appear once the bar is tight. */
 .mn-hdr__abbr { display: none; }
 
-/* Shed the bar in stages rather than all at once: long labels first, then
-   the secondary links, then everything but the maze. The drawer holds all
-   of it regardless, so nothing is ever unreachable. */
+/* Drop labels, then links, as width shrinks. */
 @media (max-width: 900px) {
   .mn-hdr__full { display: none; }
   .mn-hdr__abbr { display: inline; }
@@ -152,9 +131,7 @@ body {
   .mn-hdr__nav { display: none; }
 }
 
-/* Three bars that become an X while the drawer is open. Drawn rather than
-   set in a font, so it stays aligned with the brand at any size and cannot
-   render as tofu if the icon font fails. */
+/* Menu icon drawn in CSS. */
 .mn-hdr__menu {
   display: inline-flex; align-items: center; justify-content: center;
   width: 38px; height: 38px;
@@ -202,11 +179,8 @@ body {
 }
 
 /* ============================================================
-   Drawer - the whole site, one click away
-
-   Overlays the page rather than pushing it, so it behaves the
-   same on the homepage (full-bleed hero, fixed 1100px maze) as on
-   the older release pages. Markup: mn-shell.js
+   Drawer
+   Markup: mn-shell.js
    ============================================================ */
 .mn-dw {
   position: fixed;
@@ -351,10 +325,6 @@ body.mn-noscroll { overflow: hidden; }
 /* ============================================================
    CTA banner
    ============================================================ */
-/* Deliberately quiet. The bar above already carries three saturated blue
-   buttons; a second full-width block of the same blue made the whole top of
-   the page compete with itself. This is a tinted band that reads as context,
-   letting the buttons be the only strong colour up there. */
 .cta-banner {
   position: relative;
   background: #f4f8fb;
@@ -368,7 +338,7 @@ body.mn-noscroll { overflow: hidden; }
   font-size: 0.95rem;
   font-weight: 400;
 }
-/* The org names: same colour as the sentence, marked only by a faint rule, so
+/* The org names: same color as the sentence, marked only by a faint rule, so
    they are discoverable without pulling rank on the actions. */
 .cta-banner p > a {
   color: inherit;
@@ -379,7 +349,7 @@ body.mn-noscroll { overflow: hidden; }
 .cta-banner p > a:hover { color: #005A9C; text-decoration-color: currentColor; }
 
 /* The one thing the banner is asking for, so it carries the site blue while
-   the sentence around it stays grey. */
+   the sentence around it stays gray. */
 .cta-banner__signup {
   color: #005A9C !important;
   font-weight: 600;
@@ -387,8 +357,6 @@ body.mn-noscroll { overflow: hidden; }
 }
 .cta-banner__signup:hover { color: #0069b5 !important; }
 
-/* The actions get their own centred line, so the banner is two deliberate
-   rows instead of one that wraps wherever the viewport happens to break it. */
 .cta-banner__actions {
   display: flex;
   justify-content: center;
@@ -546,11 +514,7 @@ body.mn-noscroll { overflow: hidden; }
   .title.is-3 { font-size: 1.25rem !important; }
 }
 
-/* ---- Superseded-version notice -------------------------------------------
-   Sits where the CTA banner sits on current pages. Amber rather than the
-   site blue: it is a caution about what you are reading, not an action, and
-   it should not be mistaken for another call to action. Not dismissible -
-   it is context that stays true for the whole visit. */
+/* Old-version notice. */
 .mn-stale {
   display: flex;
   align-items: center;

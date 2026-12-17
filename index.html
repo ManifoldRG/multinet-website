@@ -22,7 +22,7 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MultiNet 2.0 Preview: Interactive 2D Mazes">
+  <meta name="description" content="MultiNet v2.0 First Multi-domain Projections: frontier models play the same mazes as text, 2D images and a 3D world. They solve 132 of 135 runs from text but only 53 of 90 from images.">
   <!-- Share cards: the logo and the name, nothing else. og:description and
        twitter:description are present but empty on purpose - omitting them
        makes scrapers fall back to <meta name="description">, which we keep
@@ -42,9 +42,9 @@
   <meta name="twitter:title" content="MultiNet">
   <meta name="twitter:description" content="">
   <meta name="twitter:image" content="https://multinet.ai/static/images/multinet_logo_square_copy.jpg">
-  <meta name="keywords" content="Agentic Benchmark, Long-Horizon Action, Causal Reasoning, Interactive 2D Mazes, Living Benchmark, Agentic Behavior, MultiNet">
+  <meta name="keywords" content="Agentic Benchmark, Long-Horizon Action, Cross-Domain Generalization, Multi-Domain Mazes, Interactive Environments, Living Benchmark, Agentic Behavior, MultiNet">
 
-  <title>MultiNet 2.0 Preview: Goal Progress Decays with Task Horizon for Frontier VLMs in Interactive 2D Environments</title>
+  <title>MultiNet v2.0 First Multi-domain Projections: Frontier Reasoning Doesn't Yet Generalize Smoothly Across Modalities</title>
 
   <link rel="icon" type="image/x-icon" href="static/images/multinet_logo_square.png">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
@@ -56,18 +56,14 @@
   <link rel="stylesheet" href="static/css/index.css">
   <link rel="stylesheet" href="static/css/mn-shared.css?v=r11">
   <link rel="stylesheet" href="static/css/r1-components.css?v=r11">
-  <link rel="stylesheet" href="static/css/play.css?v=p1b9">
+  <link rel="stylesheet" href="static/css/r2-results.css?v=r29b">
+  <link rel="stylesheet" href="static/css/play.css?v=p1c11">
+  <link rel="stylesheet" href="static/css/mn-toc.css?v=t2">
 
   <script defer src="static/js/fontawesome.all.min.js"></script>
 
   <style>
-    /* ============================================================
-       Landing page.
-
-       Everything here is sized for a visitor who scrolls once and
-       leaves. The claim, the evidence and a thing to touch come
-       first; the full argument lives on the R1 analysis page.
-       ============================================================ */
+    /* Landing page. */
 
     .lp-wrap { max-width: 1060px; margin: 0 auto; padding: 0 1.5rem; }
     /* The playable maze is a fixed 1100px board (see play.css), so its section
@@ -86,14 +82,6 @@
       max-width: 64ch; margin: 0 auto 2rem; line-height: 1.6;
     }
 
-    /* A second view of the same material inside one section. The hairline
-       does the separating so the heading can stay quiet - a second h2-sized
-       title would read as a new section and break the "Results" grouping. */
-    /* No rule between the three views. Inside one section they are the same
-       answer at three zoom levels, and a divider made them read as three
-       separate things; the space alone is enough. */
-    /* The stats strip has no card chrome any more, so this gap is the only
-       thing separating it from the card row - tightened, not closed. */
     .lp-subsection {
       margin-top: 2.1rem;
     }
@@ -101,8 +89,6 @@
       font-size: 1.15rem; font-weight: 600; color: #12151c;
       text-align: center; margin: 0 0 0.4rem; letter-spacing: -0.01em;
     }
-    /* Per model and Progress over episodes are peers, so they are sized the
-       same - the h2 above still outranks both. */
     .lp-h3--lead {
       font-size: 1.45rem;
       margin-bottom: 1.5rem;
@@ -122,8 +108,7 @@
       gap: 2rem;
       align-items: center;
     }
-    /* Says what this is before the headline says what happened. Small, spaced
-       and quiet - it labels the page rather than competing with the claim. */
+    /* Release label above the headline. */
     .lp-eyebrow {
       margin: 0 0 0.7rem;
       font-size: 0.76rem; font-weight: 700;
@@ -141,15 +126,13 @@
     }
     .lp-hero__lead strong { color: #12151c; font-weight: 600; }
 
-    /* Buttons sit on a solid edge rather than a blur, so pressing one can
-       travel the height of that edge and land flush - the depth is the
-       affordance, not a decoration. --edge is the shadowed side of the key. */
+    /* --edge is the button's shadow color. */
     .lp-cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; }
-    /* Four keys under the hero text, kept to one row. Full size fits the
-       desktop column; between the two-column breakpoint and ~1100px the text
-       column is narrower, so the keys tighten up there instead of wrapping. */
+    /* Four keys under the hero text, kept to one row. At full size they
+       are wider than the text column of the two-column layout, so the keys
+       tighten up there instead of wrapping. */
     .lp-hero .lp-cta-row { gap: 0.6rem; }
-    @media screen and (min-width: 901px) and (max-width: 1100px) {
+    @media screen and (min-width: 901px) {
       .lp-hero .lp-btn { padding: 0.6rem 0.8rem; font-size: 0.88rem; }
     }
     .lp-btn {
@@ -177,16 +160,20 @@
       .lp-btn { transition: background 0.16s ease; }
     }
 
-    /* ---------- failure reel ----------
-       The pills, the clip row and their brand-colour behaviour are shared
-       with the analysis page (r1-components.css). Only the framing of the
-       video differs here, because the hero crops it into a fixed box. */
+    /* ---------- replay reel ---------- */
     .lp-reel__frame {
       border-radius: 14px; overflow: hidden; background: #0b0e13;
       box-shadow: 0 18px 40px rgba(12, 18, 28, 0.18);
       aspect-ratio: 16 / 10;
     }
-    .lp-reel__frame video { width: 100%; height: 100%; display: block; object-fit: contain; }
+    .lp-reel__frame img, .lp-reel__frame video { width: 100%; height: 100%; display: block; object-fit: contain; }
+    /* Representation keys above the game: the replay's keys, in the site blue. */
+    .play-modes { --brand: #005A9C; margin: 0 0 0.9rem; }
+    .play-modes[hidden] { display: none; }
+    .play-modes .r1-reel-clip:disabled { opacity: 0.45; cursor: not-allowed; }
+    .play-host .start-map { margin: 0.4rem 0 0.8rem; }
+    .play-host .start-map[hidden] { display: none; }
+    .play-host .start-map img { width: 100%; display: block; border-radius: 6px; image-rendering: pixelated; }
     .lp-reel__cap {
       text-align: center; font-size: 0.85rem; color: #8a90a0; margin: 0.6rem 0 0;
     }
@@ -199,18 +186,7 @@
     .r1-reel-clip { font-size: 0.8rem; padding: 0.25rem 0.7rem; }
 
     /* ---------- stat strip ----------
-       Three facts that were three identical blue blocks. Each now carries its
-       own accent and a unit grid - one dot per episode, lit if solved - so the
-       denominator is visible rather than something to reason about.
-
-       Styled as siblings of the property cards further down: white face,
-       accent-tinted wash, accent border. The dark slab this replaced read as
-       a component borrowed from another site. */
-    /* The headline of the section, not a third row of cards. Everything that
-       made these read as cards - border, gradient, shadow, hover-lift - is
-       gone, and so are the dividers: the gap between columns separates them
-       perfectly well, and the numbers carry the weight instead of any
-       container. */
+       One dot per episode. */
     .lp-stats {
       display: grid; grid-template-columns: repeat(3, 1fr);
       gap: 2.75rem;
@@ -221,10 +197,7 @@
       padding: 0.35rem 0 0;
     }
 
-    /* Number and label share a row, sitting on a common baseline, with the
-       grid beneath them. The label reads as a caption to the figure rather
-       than a footnote under the whole block. min-height keeps the three
-       columns' grids on one line even when a label wraps to two. */
+    /* min-height keeps the three grids aligned. */
     .lp-stat .hd {
       display: flex; align-items: baseline; gap: 0.65rem;
       min-height: 3.1rem;
@@ -239,9 +212,6 @@
       color: color-mix(in srgb, var(--c) 32%, #94a3b8);
     }
 
-    /* One dot per unit of the denominator. Columns are fixed so the three
-       grids share a rhythm; the row count differs because the denominators
-       do, which is the honest thing for it to show. */
     .lp-stat .u {
       display: grid;
       grid-template-columns: repeat(25, 1fr);
@@ -277,9 +247,6 @@
       .lp-stat:hover { transform: none; }
     }
 
-    /* Body prose inside a section. Full container width and flush left, so it
-       shares both edges with the card row below rather than sitting as a
-       narrow column floating in the middle of the section. */
     .lp-prose {
       margin: 0 0 2.25rem;
     }
@@ -290,17 +257,9 @@
     .lp-prose p:last-child { margin-bottom: 0; }
 
     /* ---------- four properties ----------
-       Same physical key as the buttons: each card is a face resting on a
-       solid edge in its own accent, and pressing it travels the height of
-       that edge and lands flush. --lift is the edge, so the travel and the
-       edge can never disagree. */
-    /* stretch, not start: four keys of different heights sitting on their own
-       edges read as four unrelated things rather than one row */
+       --lift sets both edge and travel. */
     .lp-props { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
-    /* Static tiles, not buttons. These carry the raised edge of the page's
-       button language but nothing to click, so they deliberately have no
-       hover or :active press state - the affordance was promising a
-       navigation that does not exist. */
+    /* Static tiles, so no hover state. */
     .lp-prop {
       --c: #005A9C;
       --c2: #0B7285;
@@ -336,10 +295,7 @@
     }
     .lp-prop p { font-size: 0.86rem; line-height: 1.55; color: #4a5160; margin: 0; }
 
-    /* ---------- findings tabs ----------
-       The same physical key as every other button on the page. The selected
-       tab stays pressed - flush against its edge - so the current finding is
-       marked by the one thing a key can say that a colour cannot. */
+    /* ---------- findings tabs ---------- */
     .r1-tabs {
       display: flex; justify-content: center; gap: 0.6rem;
       flex-wrap: wrap; margin-bottom: 1.6rem;
@@ -373,31 +329,13 @@
       border: 1px solid #e8ebee; border-radius: 14px;
       padding: 1.6rem; background: #fff;
     }
-    /* Left-aligned across every tab. All four claims run to three or more
-       lines, and centred text that long makes the eye hunt for the start of
-       each line - the block stays centred, the text inside it does not. */
     .r1-tab__claim {
       font-size: 1.02rem; line-height: 1.65; color: #333a47;
       margin: 0 auto 1.4rem; max-width: 88ch; text-align: left;
     }
     .r1-tab__claim p { margin: 0 0 0.7rem; }
     .r1-tab__claim p:last-child { margin-bottom: 0; }
-    .r1-tab__caption {
-      font-size: 0.85rem; color: #8a90a0; text-align: center;
-      margin: 0.9rem auto 0; max-width: 74ch; font-style: italic; line-height: 1.5;
-    }
-    /* Figures are built here by the chart script, then moved into the panel
-       one at a time. Off-screen rather than display:none so Chart.js can
-       measure them. */
-    #r1-tab-figures {
-      position: absolute; left: -9999px; top: 0;
-      width: 900px; visibility: hidden;
-    }
-
-    /* ---------- news, as a lineage ----------
-       One rail down the left, a marker per release, a card beside it. The rail
-       is drawn on the list rather than per item so it is continuous, and it
-       stops at the last marker rather than running past it. */
+    /* ---------- News timeline ---------- */
     .lp-tl {
       list-style: none;
       margin: 0 auto; padding: 0;
@@ -483,20 +421,13 @@
       padding: 2.25rem 2rem; text-align: center;
     }
     .lp-final h2 { font-size: 1.45rem; font-weight: 700; color: #12151c; margin: 0 0 1rem; }
-    /* Body reads left-aligned like any other paragraph. Centred prose is hard
-       work past about four lines - every line starts at a different x - and
-       this block runs to eight. The heading and the buttons stay centred, so
-       the block still reads as a closing panel rather than a section. */
     .lp-final p {
       font-size: 1rem; color: #4a5160; margin: 0 auto 1.1rem;
       max-width: 68ch; line-height: 1.68; text-align: left;
     }
     .lp-final p:last-of-type { margin-bottom: 1.6rem; }
 
-    /* ---------- citation ----------
-       A code block is the one thing on this page that is meant to be taken
-       away rather than read, so it gets a copy button rather than asking
-       anyone to select nine lines of BibTeX by hand. */
+    /* ---------- Citation block with copy button. ---------- */
     .lp-cite {
       position: relative;
       border: 1px solid #e3e7ec; border-radius: 14px;
@@ -512,8 +443,7 @@
       font-size: 0.83rem; line-height: 1.65; color: #33405a;
       white-space: pre; background: none; padding: 0;
     }
-    /* Same physical key as every other button here, one size down - it sits
-       inside a card rather than acting as a section's call to action. */
+    /* Small button variant. */
     .lp-cite__copy {
       --face: #ffffff;
       --edge: #d3dae2;
@@ -546,14 +476,10 @@
       color: #5b6676; font-size: 0.95rem;
     }
 
-    /* A figure that carries its own argument: full section width, hairline
-       frame so it reads as evidence rather than as page furniture, and a
-       caption that says what it is proving. */
+    /* Full-width figure. */
     .lp-fig {
       margin: 2.5rem 0 0;
     }
-    /* A figure that opens a section sits closer to its heading than to the
-       prose it introduces, so the two read as one unit. */
     .lp-fig--lead { margin: 1.4rem 0 2.25rem; }
     .lp-fig img {
       display: block; width: 100%; height: auto;
@@ -566,14 +492,8 @@
       text-align: center;
     }
 
-    /* The v1 hero effect without v1's cost. v1 rests its image at 60% width
-       and grows it to 100%, which buys the growth with permanent whitespace.
-       Here the image keeps its full column width at rest and hovering scales
-       it past the column instead - a transform, so it lifts over the prose
-       rather than reserving room or reflowing it.
-       The catch is that a transform widens the document and can raise a
-       horizontal scrollbar, so --pop is capped to what the viewport can take
-       (set in script below, since CSS cannot divide a length by a length). */
+    /* Scales on hover without moving the layout. --pop is capped to the
+       viewport width in the script below, to avoid a horizontal scrollbar. */
     .lp-fig--pop { position: relative; z-index: 1; }
     .lp-fig--pop:hover { z-index: 20; }
     .lp-fig--pop img {
@@ -603,23 +523,16 @@
       opacity: 0.7; transition: opacity 0.2s ease;
     }
     .lp-collab a:hover img { opacity: 1; }
-    /* Between the hero and the results rather than above the footer, so the
-       generous closing-credit padding underneath it is gone - the strip sits
-       close to the section it introduces. */
     .lp-collab-section { padding: 1rem 0 1.5rem; }
 
     /* The header is sticky, so an anchor that scrolls a section flush to the
        top leaves its heading pinned right under the bar. Stop short of it. */
-    #results, #play-the-maze { scroll-margin-top: 1.25rem; }
+    #overview { scroll-margin-top: 8rem; }
+    #citation { scroll-margin-top: 3.5rem; }
+    #results, #maze-progress, #play-the-maze, #evaluation-environment, #findings { scroll-margin-top: 1.25rem; }
 
 
-    /* ---------- news, as a horizontal rail ----------
-       Seven releases and two accepted papers over two years is a credibility
-       claim, which is why it now sits with the collaborator logos instead of
-       above the footer: who builds this, then how long they have been at it.
-       Horizontal because the vertical timeline stood 1113px tall - far too
-       much to put in front of the results. Oldest to newest, so it reads as a
-       trajectory that arrives at this release. */
+    /* ---------- News rail ---------- */
     .lp-news-rail { padding: 0 0 1.25rem; }
     /* overflow-x:auto clips vertically too, and the current node's halo
        extends above the list's top edge - so the scroller needs room for
@@ -669,7 +582,7 @@
       border-color: #005A9C; box-shadow: 0 0 0 4px rgba(0, 90, 156, 0.12);
     }
     .lp-rail__item.is-current .lp-rail__when { color: #005A9C; }
-    /* Scale, not translate: the mark has to stay centred on the rail line,
+    /* Scale, not translate: the mark has to stay centered on the rail line,
        and lifting it left the line running under the circle instead of
        through it. */
     .lp-rail__link:hover .lp-rail__mark {
@@ -709,69 +622,76 @@
         media="screen and (max-width: 1023px)">
 </head>
 
-<body class="play-focus-keys" data-mn-page="home">
+<body class="play-focus-keys" data-mn-page="home" data-play-release="r2">
 <div id="mn-nav"></div>
 
 <div id="main-page-content">
   <div id="mn-cta"></div>
 
+  <!-- On-page table of contents, floating in the left gutter. It
+       starts level with the hero and sticks under the header from there. -->
+  <nav class="mn-toc" aria-label="On this page">
+    <ol>
+      <li><a href="#overview"><span>Overview</span></a></li>
+      <li><a href="#results"><span>Results</span></a></li>
+      <li><a href="#maze-progress"><span>Progress by maze</span></a></li>
+      <li><a href="#play-the-maze"><span>Play the mazes</span></a></li>
+      <li><a href="#evaluation-environment"><span>Evaluation environment</span></a></li>
+      <li><a href="#findings"><span>Findings</span></a></li>
+      <li><a href="#citation"><span>Citation</span></a></li>
+    </ol>
+  </nav>
+
   <!-- ==================== HERO ==================== -->
-  <section class="lp-hero">
+  <section class="lp-hero" id="overview">
     <div class="lp-wrap">
       <div class="lp-hero__grid">
         <div>
-          <p class="lp-eyebrow">MultiNet 2.0 Preview: Interactive 2D Mazes</p>
-          <h1>Frontier Reasoning Agents fail on Interactive 2D Mazes</h1>
-          <!-- The eyebrow names the release; the headline says what it is about;
-               the result goes below, mazes first so there is no doubt what the
-               models were measured on. -->
+          <p class="lp-eyebrow">MultiNet v2.0 · First Multi-domain Projections</p>
+          <h1>Frontier reasoning doesn't yet generalize smoothly across modalities</h1>
           <p class="lp-hero__lead">
-            We put 5 highly capable models in 50 simple 2-dimensional mazes each. GPT-6 Astra,
-            Claude Opus 5.5, Claude Opus 4.8, Kimi K2.6, and Qwen 3.6-27B together solved just 24 out
-            of 250 maze runs, and 38 out of the 50 mazes were not solved by any model.
+            We gave three frontier models the same 15 mazes in five representations: coordinates, ASCII, JSON,
+            a 2D image and a 3D view. They solved 132 of 135 episodes from text but only 53 of 90 from images.
+            Kimi K3 solved none from images.
           </p>
           <div class="lp-cta-row">
             <a class="lp-btn" href="#results">
-              <i class="fas fa-chart-bar"></i> Results
+              Results
+            </a>
+            <a class="lp-btn" href="#evaluation-environment">
+              Evaluation Environment
             </a>
             <a class="lp-btn" href="#play-the-maze">
-              <i class="fas fa-gamepad"></i> Play a maze
+              Play the mazes
             </a>
-            <a class="lp-btn" href="https://www.fig.inc/blog/multinet-v2-preview-astra-opus/" target="_blank" rel="noopener noreferrer">
-              <i class="fas fa-book-open"></i> Technical report
-            </a>
-            <a class="lp-btn" href="https://arxiv.org/abs/2611.33162" target="_blank" rel="noopener noreferrer">
-              <i class="ai ai-arxiv"></i> Paper
+            <a class="lp-btn" href="paper.pdf" target="_blank" rel="noopener">
+              Paper
             </a>
           </div>
         </div>
 
-        <!-- Controls above the video, caption below: you choose what to watch
-             before it plays rather than discovering afterwards that you could. -->
+        <!-- Choose a model and a representation; caption below, as on the
+             early preview's page. -->
         <div class="lp-reel">
-          <div class="r1-reel-models" id="r1-reel-models"></div>
-          <div class="r1-reel-clips" id="r1-reel-clips"></div>
+          <div class="r1-reel-models" id="r2-reel-models"></div>
+          <div class="r1-reel-clips r2-reel-representations" id="r2-reel-representations"></div>
           <div class="lp-reel__frame">
-            <video id="r1-reel-video" autoplay loop muted playsinline preload="metadata"></video>
+            <video id="r2-reel-video" autoplay loop muted playsinline preload="metadata"></video>
           </div>
-          <p class="lp-reel__cap">A few examples of models failing the mazes</p>
+          <p class="lp-reel__cap">Model replays</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== COLLABORATORS ====================
-       Above the results rather than by the footer: who built this is context
-       a reader wants before the numbers, not after them. Sized down to a
-       credibility band - smaller logos, a label rather than a sentence - so
-       it backs the hero up instead of competing with it. -->
+  <!-- ==================== COLLABORATORS ==================== -->
   <section class="lp-collab-section">
     <div class="lp-wrap">
       <p class="lp-sub" style="margin-bottom: 1.5rem;">
         An open science initiative with contributions from research teams at:
       </p>
       <div class="lp-collab">
-        <a href="https://metarch.ai/" target="_blank" rel="noopener noreferrer"><img src="static/images/fig_logo.png" alt="Fig"></a>
+        <a href="https://www.fig.inc/" target="_blank" rel="noopener noreferrer"><img src="static/images/fig_logo.png" alt="Fig"></a>
         <a href="https://www.manifoldrg.com/" target="_blank" rel="noopener noreferrer"><img src="static/images/manifoldlogo.png" alt="Manifold Research"></a>
         <a href="https://www.mit.edu/" target="_blank" rel="noopener noreferrer"><img src="static/images/mitlogo_alt.png" alt="MIT"></a>
         <a href="https://www.gatech.edu/" target="_blank" rel="noopener noreferrer"><img src="static/images/GeorgiaTech_RGB.png" alt="Georgia Tech"></a>
@@ -781,8 +701,7 @@
   </section>
 
   <!-- ==================== NEWS ==================== -->
-  <!-- Oldest to newest, so it reads as a trajectory arriving at this
-       release. Each node links straight to that milestone. -->
+  <!-- Oldest to newest. -->
   <section class="lp-news-rail">
     <div class="lp-wrap">
       <p class="lp-sub" style="margin-bottom: 1.5rem;">MultiNet Milestones</p>
@@ -839,7 +758,7 @@
             <li class="lp-rail__item">
               <a class="lp-rail__link" href="https://www.fig.inc/blog/multinet-v2-preview/" target="_blank" rel="noopener noreferrer">
                 <span class="lp-rail__mark" aria-hidden="true">🧩</span>
-                <span class="lp-rail__when">2.0 Preview</span>
+                <span class="lp-rail__when">v2.0 Early Preview</span>
                 <span class="lp-rail__date">August 2026</span>
                 <span class="lp-rail__what">Agentic maze tasks</span>
               </a>
@@ -852,12 +771,20 @@
                 <span class="lp-rail__what">VLM4RWD workshop</span>
               </a>
             </li>
-            <li class="lp-rail__item is-current">
-              <a class="lp-rail__link" href="https://www.fig.inc/blog/multinet-v2-preview-astra-opus/" target="_blank" rel="noopener noreferrer">
+            <li class="lp-rail__item">
+              <a class="lp-rail__link" href="static/pages/Multinetv2r1.html">
                 <span class="lp-rail__mark" aria-hidden="true">🔬</span>
-                <span class="lp-rail__when">2.0 Preview Addendum</span>
+                <span class="lp-rail__when">v2.0 Early Preview Addendum</span>
                 <span class="lp-rail__date">October 2026</span>
                 <span class="lp-rail__what">GPT-6 Astra and Claude Opus 5.5</span>
+              </a>
+            </li>
+            <li class="lp-rail__item is-current">
+              <a class="lp-rail__link" href="#results">
+                <span class="lp-rail__mark" aria-hidden="true">🌐</span>
+                <span class="lp-rail__when">v2.0 First Multi-domain Projections</span>
+                <span class="lp-rail__date">December 2026</span>
+                <span class="lp-rail__what">Same mazes as text, 2D and 3D</span>
               </a>
             </li>
         </ol>
@@ -866,77 +793,67 @@
   </section>
 
   <!-- ==================== RESULTS ====================
-       Three zoom levels of one answer: the run in three numbers, then per
-       model, then per episode. They were split across the page before, which
-       made the strip read as decoration rather than as the headline of this
-       section. -->
+       Same order as the early preview's page: the run in three numbers,
+       then one card per model (hover to flip for progress, steps and tokens),
+       then every episode. -->
   <section class="lp-section" id="results">
     <div class="lp-wrap">
       <h2 class="lp-h2" style="margin-bottom: 1.75rem;">Frontier Model Performance</h2>
 
-      <!-- One dot per episode, lit if it was solved. A percentage bar asks you
-           to work the ratio out; a grid of 250 with 24 lit is the ratio. The
-           numbers and labels are here in full, so the strip is correct before
-           lp_headline_stats.js touches it. -->
+      <!-- One dot per episode, lit if solved. Final values are in the markup;
+           lp_headline_stats.js only animates them. -->
       <div class="lp-stats">
-        <div class="lp-stat" data-value="24" data-total="250" style="--c: #005A9C">
-          <span class="hd"><span class="n"><span class="v">24</span><span class="d"> / 250</span></span><span class="l">Episodes solved</span></span>
+        <div class="lp-stat" data-value="132" data-total="135" style="--c: #005A9C">
+          <span class="hd"><span class="n"><span class="v">132</span><span class="d"> / 135</span></span><span class="l">Text episodes solved</span></span>
           <span class="u" aria-hidden="true"></span>
         </div>
-        <div class="lp-stat" data-value="12" data-total="50" style="--c: #0B7285">
-          <span class="hd"><span class="n"><span class="v">12</span><span class="d"> / 50</span></span><span class="l">Mazes solved</span></span>
+        <div class="lp-stat" data-value="53" data-total="90" style="--c: #0B7285">
+          <span class="hd"><span class="n"><span class="v">53</span><span class="d"> / 90</span></span><span class="l">Image episodes solved</span></span>
           <span class="u" aria-hidden="true"></span>
         </div>
-        <div class="lp-stat" data-value="0" data-total="175" data-zero style="--c: #D35400">
-          <span class="hd"><span class="n"><span class="v">0</span><span class="d"> / 175</span></span><span class="l">Switch-gate episodes solved</span></span>
+        <div class="lp-stat" data-value="0" data-total="30" data-zero style="--c: #D35400">
+          <span class="hd"><span class="n"><span class="v">0</span><span class="d"> / 30</span></span><span class="l">Image episodes solved by Kimi K3</span></span>
           <span class="u" aria-hidden="true"></span>
         </div>
       </div>
 
       <div class="lp-subsection">
-        <div id="r1-results-container">Loading results&hellip;</div>
+        <div id="r2-results-container">Loading results&hellip;</div>
       </div>
-
     </div>
   </section>
 
-  <!-- ==================== PER-MAZE GRID ====================
-       Its own section rather than a subsection of Results: the two answer
-       different questions - how well did each model do, versus which mazes
-       were hard - and the grid is wide enough to need the room. -->
-  <section class="lp-section">
+  <!-- ==================== PER-MAZE GRID ==================== -->
+  <section class="lp-section" id="maze-progress">
     <div class="lp-wrap">
-      <h2 class="lp-h2">How far did the models get in each of the mazes?</h2>
+      <h2 class="lp-h2">Progress by maze</h2>
       <p class="lp-sub">
-        Each column is a maze and each row a model, with the mazes ranked left to right by how
-        many actions the shortest solution takes. Colour is how far toward the goal the model got,
-        and the stars mark the 24 solves. Claude Opus 4.8, Kimi K2.6 and Qwen 3.6-27B solve only
-        mazes of 45 actions or fewer, while GPT-6 Astra and Claude Opus 5.5 also solve 14x14 mazes of
-        77 to 89 actions.
+        Mazes run from shortest to longest solution. Darker means closer to the goal. Stars mark solved mazes.
       </p>
-      <div id="r1-episode-grid"></div>
+      <div id="r2-progress-grid"></div>
     </div>
   </section>
 
   <!-- ==================== PLAY ==================== -->
   <section class="lp-section" id="play-the-maze">
     <div class="lp-wrap lp-wrap--wide">
-      <h2 class="lp-h2">Do you think you can beat frontier models on 2D mazes?</h2>
+      <h2 class="lp-h2">Play the mazes</h2>
       <p class="lp-sub">
-        Try out some of the mazes the models were evaluated on, and see how you fare!
+        Play the same 15 mazes in any of the five representations.
       </p>
 
       <div class="r1-demo-slot">
-        <!-- No description, task id or outer nav: the board is meant to be
-             read, not annotated, and it carries its own < > nav. play.js
-             null-guards every element removed here. -->
+        <!-- play.js null-guards the removed elements. -->
         <div id="error"></div>
+
+        <!-- Which representation to play in; play.js fills it from the API. -->
+        <div class="r1-reel-clips play-modes" id="play-modes" role="group"
+             aria-label="Representation" hidden></div>
 
         <div class="play-host" id="play-host" tabindex="0" aria-label="MultiNet playable maze">
           <div id="splash">
             <div>
-              <h1>MultiNet 2.0 Preview: Interactive 2D Mazes</h1>
-              <p>Can you solve what frontier models cannot?</p>
+              <h1>Can you beat the models?</h1>
               <button type="button" id="splash-play">Press Enter to play</button>
             </div>
           </div>
@@ -944,7 +861,7 @@
           <div class="card" id="card">
             <div class="topbar">
               <div>
-                <div class="brand">MultiNet 2.0 Preview: Interactive 2D Mazes</div>
+                <div class="brand">MultiNet v2.0: First Multi-domain Projections</div>
                 <div class="task-id" id="task-id"></div>
               </div>
               <div class="nav">
@@ -957,11 +874,22 @@
               <aside class="rail">
                 <h2 class="section">Task</h2>
                 <p id="task-text"></p>
+                <div class="start-map" id="start-map" hidden>
+                  <h2 class="section muted">Map at the start</h2>
+                  <img id="start-map-img" alt="The maze from above, as it was at the start">
+                </div>
                 <ul class="play-progress" id="progress"></ul>
               </aside>
 
               <div class="stage">
                 <img id="grid" alt="MiniGrid">
+                <div id="text-pane" class="text-pane" hidden>
+                  <div class="text-pane-banner">
+                    TEXT-ONLY MODE
+                    <span>(exactly what the model receives)</span>
+                  </div>
+                  <div id="text-pane-body" class="text-pane-body"></div>
+                </div>
                 <div id="end">
                   <div class="panel">
                     <h2 id="end-title"></h2>
@@ -980,6 +908,8 @@
 
               <aside class="rail right">
                 <h2 class="section muted">Status</h2>
+                <div class="stat" id="moves"></div>
+                <div class="stat" id="stall"></div>
                 <div class="stat facing" id="facing"></div>
                 <div class="stat carrying" id="carrying"></div>
 
@@ -988,14 +918,10 @@
               </aside>
             </div>
 
-            <div class="hint">
-              <div class="hint-main">Solve the task using only the information visible in the maze.</div>
-              <div class="hint-meta">R to reset</div>
-            </div>
           </div>
 
           <div id="overlay" class="play-overlay" hidden>
-            <div class="play-overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+            <div class="play-overlay-card" role="dialog" aria-modal="true" aria-labeledby="overlay-title">
               <div class="play-overlay-head">
                 <h3 id="overlay-title"></h3>
                 <button type="button" id="overlay-close" aria-label="Close">Esc</button>
@@ -1008,118 +934,118 @@
     </div>
   </section>
 
-  <!-- ==================== WHY MAZES ==================== -->
-  <section class="lp-section">
-    <div class="lp-wrap">
-      <h2 class="lp-h2">The Evaluation Environment: Why Mazes?</h2>
+  <!-- ==================== THE ENVIRONMENT ==================== -->
+  <section class="lp-section" id="evaluation-environment">
+    <div class="lp-wrap lp-wrap--wide">
+      <h2 class="lp-h2">The Evaluation Environment</h2>
+      <p class="lp-sub">
+        Every model plays the same 15 mazes, each 18&times;18. Every maze has key-doors and a switch-gate, plus one
+        to four of the mechanisms below.
+      </p>
 
-      <!-- Directly under the heading: the section argues for a substrate, so it
-           shows what that substrate is before the argument starts. The figure
-           carries its own title and description, so it takes no figcaption -
-           one would only repeat what is already inside it. -->
-      <figure class="lp-fig lp-fig--lead lp-fig--pop">
-        <img src="static/images/maze_figure.png?v=r10"
-             alt="Four variations of one 8x8 maze showing mechanisms added in stages: bare topology, then a key and door, then a switch and gate, then distractors, with the BFS-optimal route drawn as a dotted line. Below, the dependency chain: red key, red door, switch, gate, blue key, blue door, goal."
-             width="3200" height="1551" loading="lazy" decoding="async">
-      </figure>
+      <section class="r2-env-subsection" aria-labeledby="r2-representations-heading">
+        <h3 class="r2-env-title" id="r2-representations-heading">The five representations</h3>
+        <h4 class="r2-env-label">Images</h4>
+        <div class="r2-env-representations r2-env-representations-visual">
+          <article class="r2-env-card r2-rep-2d" tabindex="0">
+            <h4>2D image</h4>
+            <img class="r2-2d-frame" src="static/images/r2/maze-2d-palette.png?v=site1" alt="The maze as a 2D top-down image, the way the models see it" loading="lazy" decoding="async">
+            <div class="r2-2d-legend"><span><i class="is-agent">▶</i>Agent</span><span><i class="is-keys">◆</i>Keys / doors</span><span><i class="is-switch">●</i>Switch / gate</span><span><i class="is-portal">◎</i>Portals</span><span><i class="is-death">☠</i>Death</span><span><i class="is-frozen">••</i>Frozen</span><span><i class="is-rotator">▶</i>Rotators</span></div>
+          </article>
+          <article class="r2-env-card r2-rep-3d" tabindex="0">
+            <h4>3D view + map</h4>
+            <div class="r2-3d-views">
+              <figure><img src="static/images/r2/maze-3d-map-palette.png?v=site1" alt="The starting map given to the model in 3D" loading="lazy" decoding="async"><figcaption>Start map</figcaption></figure>
+              <figure><img src="static/images/r2/maze-3d-view-palette.png?v=site1" alt="The 3D first-person view the model moves through" loading="lazy" decoding="async"><figcaption>First-person view</figcaption></figure>
+            </div>
+          </article>
+        </div>
+        <h4 class="r2-env-label">Text</h4>
+        <div class="r2-env-representations r2-env-representations-text">
+          <article class="r2-env-card r2-rep-coords" tabindex="0">
+            <h4>Coordinates</h4>
+            <pre>You are at (1, 1) facing EAST.&#10;Your inventory: empty.&#10;Moves remaining: 225.&#10;Moves remaining until stall: 30. If you make no progress and there is no state change in the environment for that many steps, the episode will be terminated due to a stall.&#10;&#10;Map contents as of this step:&#10;There is a red key at (7, 7).&#10;There is a blue key at (13, 7).&#10;There is a locked red door at (9, 1).&#10;There is a locked blue door at (12, 15).&#10;There is a toggle switch (s1) at (15, 1) (currently off).&#10;There is a gate (g1) at (14, 9). It is currently closed (initially closed).&#10;There is a death portal at (4, 4).&#10;There is a death portal at (14, 14).&#10;There is a frozen tile at (3, 4).&#10;There is a frozen tile at (13, 14).&#10;There is a rotating tile at (3, 3) pointing EAST.&#10;There is a rotating tile at (4, 3) pointing NORTH.&#10;There is a rotating tile at (5, 3) pointing WEST.&#10;There is a rotating tile at (13, 15) pointing SOUTH.&#10;There is a rotating tile at (14, 15) pointing EAST.&#10;There is a rotating tile at (15, 15) pointing NORTH.&#10;There is a purple teleporter between (5, 4) and (11, 2).&#10;There is a cyan teleporter between (11, 11) and (15, 14).&#10;&#10;What is your next action?&#10;FINAL_OUTPUT: &lt;action&gt;</pre>
+          </article>
+          <article class="r2-env-card r2-rep-ascii" tabindex="0">
+            <h4>ASCII</h4>
+            <pre>&gt;  .  .  #  #  #  G  .  .  .  .  .  .  .  .  #&#10;#  #  .  #  #  #  #  #  #  #  #  #  #  #  .  #&#10;.  #  &gt;&gt; !! .  .  .  .  .  .  .  .  .  #  .  #&#10;.  #  ^^ xx .  #  #  #  #  #  #  #  .  #  .  #&#10;.  #  &lt;&lt; tP .  .  .  .  .  .  .  #  .  #  .  #&#10;.  #  #  #  #  #  #  #  #  #  #  #  .  #  .  #&#10;.  .  .  .  .  .  kR #  .  .  .  .  .  #  .  #&#10;.  #  .  #  #  #  #  #  .  #  #  #  #  #  .  #&#10;dR #  .  .  .  .  .  .  .  #  #  #  .  .  .  #&#10;.  #  #  #  #  #  #  #  #  #  #  #  #  #  .  #&#10;.  tP .  .  .  .  .  .  .  .  tC #  #  #  .  #&#10;.  #  #  #  #  #  #  #  #  #  #  #  #  #  # dB #&#10;.  .  .  #  #  #  kB .  .  .  .  .  .  !! vv #&#10;#  #  .  #  #  #  #  #  #  g1 #  #  #  .  xx &gt;&gt; #&#10;s1 .  .  .  .  .  .  .  .  #  #  #  .  tC ^^ .&#10;#  #  #  #  #  #  #  #  #  #  #  #  #  #  #  .&#10;&#10;# wall  . floor  &gt; agent  G goal&#10;kR/dR red key/door  kB/dB blue key/door&#10;s1 switch  g1 gate  xx death  !! frozen&#10;&gt;&gt; &lt;&lt; ^^ vv rotators  tP/tC portals&#10;&#10;Status: empty inventory · 225 moves · no switches on&#10;What is your next action?&#10;FINAL_OUTPUT: &lt;action&gt;</pre>
+          </article>
+          <article class="r2-env-card r2-rep-json" tabindex="0">
+            <h4>JSON</h4>
+            <pre>{&#10;  "agent": { "row": 1, "col": 1, "facing": "EAST" },&#10;  "inventory": [],&#10;  "moves_remaining": 225,&#10;  "map_contents": {&#10;    "keys": [&#10;      { "color": "red", "status": "on_ground", "row": 7, "col": 7 },&#10;      { "color": "blue", "status": "on_ground", "row": 13, "col": 7 }&#10;    ],&#10;    "doors": [&#10;      { "status": "locked", "color": "red", "row": 9, "col": 1 },&#10;      { "status": "locked", "color": "blue", "row": 12, "col": 15 }&#10;    ],&#10;    "switches": [{ "id": "s1", "switch_type": "toggle", "row": 15, "col": 1, "status": "off" }],&#10;    "gates": [{ "id": "g1", "row": 14, "col": 9, "status": "closed", "initial_status": "closed" }],&#10;    "death_portals": [{ "row": 4, "col": 4 }, { "row": 14, "col": 14 }],&#10;    "frozen_tiles": [{ "row": 3, "col": 4 }, { "row": 13, "col": 14 }],&#10;    "rotating_tiles": [&#10;      { "row": 3, "col": 3, "pointing": "EAST" },&#10;      { "row": 4, "col": 3, "pointing": "NORTH" },&#10;      { "row": 5, "col": 3, "pointing": "WEST" },&#10;      { "row": 13, "col": 15, "pointing": "SOUTH" },&#10;      { "row": 14, "col": 15, "pointing": "EAST" },&#10;      { "row": 15, "col": 15, "pointing": "NORTH" }&#10;    ],&#10;    "teleporters": [&#10;      { "color": "purple", "row_a": 5, "col_a": 4, "row_b": 11, "col_b": 2, "bidirectional": true },&#10;      { "color": "cyan", "row_a": 11, "col_a": 11, "row_b": 15, "col_b": 14, "bidirectional": true }&#10;    ]&#10;  }&#10;}&#10;&#10;What is your next action?&#10;FINAL_OUTPUT: &lt;action&gt;</pre>
+          </article>
+        </div>
+      </section>
+      <section class="r2-env-subsection" aria-labeledby="r2-substrate-heading">
+        <h3 class="r2-env-title" id="r2-substrate-heading">What is in a maze</h3>
+        <h4 class="r2-env-label">In every maze</h4>
+        <div class="r2-env-base">
+          <article class="r2-env-base-card r2-env-keydoor" tabindex="0">
+            <h4>Key-door</h4>
+            <div class="r2-env-keyflow" aria-label="Red key unlocks red door; blue key unlocks blue door">
+              <span class="r2-env-key-symbol is-red" aria-label="Red key"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="8" cy="10" r="5"/><path d="M12 10h17v4h-4v4h-4v-4h-9"/></svg></span><i>→</i><span class="r2-env-door-symbol is-red" aria-label="Red door"></span>
+              <span class="r2-env-key-symbol is-blue" aria-label="Blue key"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="8" cy="10" r="5"/><path d="M12 10h17v4h-4v4h-4v-4h-9"/></svg></span><i>→</i><span class="r2-env-door-symbol is-blue" aria-label="Blue door"></span>
+            </div>
+            <p>Each key opens the door of its color.</p>
+          </article>
+          <article class="r2-env-base-card r2-env-switchgate" tabindex="0">
+            <h4>Switch-gate</h4>
+            <div class="r2-env-switchflow" aria-label="Switch toggles the gate"><span class="r2-env-switch-symbol" aria-label="Switch"></span><i>→</i><span class="r2-env-gate is-closed" aria-label="Closed gate"></span><i>→</i><span class="r2-env-gate is-open" aria-label="Open gate"></span></div>
+            <p>Stand on the switch and toggle it to open its gate.</p>
+          </article>
+        </div>
 
-      <!-- The design first, the justification second. The four cards below used
-           to arrive before a reader knew what was being justified. -->
-      <div class="lp-prose">
-        <p>
-          With MultiNet v2.0 we aim to build interactive environments that represent real-world
-          scenarios. At the same time we are keen to keep the setup controllable, which will allow
-          us to deterministically vary parameters in our environment in order to make it easier or
-          more difficult for models to succeed in.
-        </p>
-        <p>
-          The capabilities we aim to benchmark are long-horizon action taking and causal reasoning,
-          which involves various sub-capabilities such as planning, action execution, error
-          recovery, visual object association, and so much more.
-        </p>
-        <p>
-          A simple underlying substrate that brings all these aspects together for an environment
-          and benchmarking task is a maze with mechanisms. Moreover, this setup helps us identify
-          and separate different failure modes in agents, such as not working out how to operate a
-          mechanism, messing up the order of operation of mechanisms, or losing its way and not
-          recovering - each of which requires a very different fix. Four properties that mazes as an
-          underlying representation possess, which are highly valuable to us as we build towards
-          this vision:
-        </p>
-      </div>
-      <div class="lp-props">
-        <div class="lp-prop">
-          <span class="lp-prop__icon"><i class="fas fa-lightbulb"></i></span>
-          <h3>Knowledge-free</h3>
-          <p>No prior knowledge required - no API familiarity, no jargon, and no domain-specific rules.
-             Failures here cannot be blamed on unfamiliarity of interface.</p>
+        <h4 class="r2-env-label">Plus up to four added mechanisms</h4>
+        <div class="r2-env-mechanisms">
+          <article class="r2-env-card r2-env-portal" tabindex="0">
+            <h4>Portals</h4>
+            <div class="r2-env-portal-demo" aria-label="Enter one portal and exit at its pair"><span class="r2-env-portal-symbol"></span><i></i><span class="r2-env-portal-symbol"></span></div>
+            <p>Step on one portal and come out at its pair.</p>
+          </article>
+          <article class="r2-env-card r2-env-death" tabindex="0">
+            <h4>Death tiles</h4>
+            <div class="r2-env-death-demo" aria-label="Death resets the agent to start and consumes an action"><span class="r2-env-agent-symbol">▶</span><i>→</i><span class="r2-env-death-symbol"><i class="fas fa-skull" aria-hidden="true"></i></span><i>→</i><span class="r2-env-agent-symbol">▶<small>n + 1</small></span></div>
+            <p>Sends you back to the start. Actions already used stay spent.</p>
+          </article>
+          <article class="r2-env-card r2-env-frozen" tabindex="0">
+            <h4>Frozen tiles</h4>
+            <div class="r2-env-freeze-demo" aria-label="Five ineffective actions are consumed on a frozen tile"><span class="r2-env-agent-symbol">▶</span><span class="r2-env-frozen-symbol"><i></i><i></i></span><span class="r2-env-ticks"><i>×</i><i>×</i><i>×</i><i>×</i><i>×</i></span><span>▶</span></div>
+            <p>Your next five actions do nothing, but each still counts.</p>
+          </article>
+          <article class="r2-env-card r2-env-rotating" tabindex="0">
+            <h4>Rotating tiles</h4>
+            <div class="r2-env-rotate-demo" aria-label="Orange rotating tile turns 90 degrees after every action"><span class="r2-env-rotor is-east">▶</span><i>90°</i><span class="r2-env-rotor is-south">▶</span><i>90°</i><span class="r2-env-rotor is-west">▶</span></div>
+            <p>Turns 90° every action. Step on it and you go where the arrow points.</p>
+          </article>
         </div>
-        <div class="lp-prop">
-          <span class="lp-prop__icon"><i class="fas fa-dice"></i></span>
-          <h3>Generative</h3>
-          <p>No fixed answer key to contaminate, and difficulty scales with the models instead of saturating.</p>
-        </div>
-        <div class="lp-prop">
-          <span class="lp-prop__icon"><i class="fas fa-layer-group"></i></span>
-          <h3>Projectable</h3>
-          <p>The same maze can be re-rendered in language or 3D or many other domains, quantifying cross-domain
-             generalization. For the full version of the benchmark, we will be expanding to multiple other
-             domains.</p>
-        </div>
-        <div class="lp-prop">
-          <span class="lp-prop__icon"><i class="fas fa-ruler-combined"></i></span>
-          <h3>Verifiable</h3>
-          <p>BFS gives the exact optimal path from any state - an objective difficulty scale, partial credit,
-             and the ability to call one move strictly wrong.</p>
-        </div>
-      </div>
+
+      </section>
+
+
     </div>
   </section>
 
+
   <!-- ==================== FINDINGS ==================== -->
-  <section class="lp-section">
+  <section class="lp-section" id="findings">
     <div class="lp-wrap">
       <h2 class="lp-h2" style="margin-bottom: 2rem;">Findings and Analysis</h2>
 
-      <div class="r1-tabs" id="r1-tabs"></div>
-      <div class="r1-tab-panel" id="r1-tab-panel">
-        <!-- a div, not a p: the Exploration failure tab fills this with
-             paragraphs, which a p cannot legally contain -->
-        <div class="r1-tab__claim"></div>
-        <div class="r1-tab__figure"></div>
-        <p class="r1-tab__caption"></p>
+      <div class="r1-tabs" id="r2-finding-tabs" role="tablist" aria-label="Findings"></div>
+      <div class="r1-tab-panel" id="r2-finding-panel">
+        <h3 class="r2-finding-title" id="r2-finding-title"></h3>
+        <p class="r1-tab__claim" id="r2-finding-copy"></p>
+        <div class="r1-metric-buttons r2-finding-subtabs" id="r2-finding-subtabs" role="tablist" aria-label="Analysis views"></div>
+        <div class="r2-finding-chart" id="r2-finding-chart"></div>
+        <p class="r2-finding-caption" id="r2-finding-caption"></p>
       </div>
 
       <div class="lp-cta-row" style="justify-content: center; margin-top: 1.75rem;">
-        <a class="lp-btn" href="https://www.fig.inc/blog/multinet-v2-preview-astra-opus/" target="_blank" rel="noopener noreferrer">
-          <i class="fas fa-book-open"></i> Technical report
-        </a>
-        <a class="lp-btn" href="https://arxiv.org/abs/2611.33162" target="_blank" rel="noopener noreferrer">
-          <i class="ai ai-arxiv"></i> Paper
+        <a class="lp-btn" href="paper.pdf" target="_blank" rel="noopener">
+          Paper
         </a>
       </div>
 
-      <!-- Figures live here until a tab claims them. Keeping every chart in
-           one hidden store means the tab script never has to know how any
-           individual figure is built. -->
-      <div id="r1-tab-figures" aria-hidden="true">
-        <div data-figure="r1-switch-funnel">
-          <div id="r1-switch-funnel"></div>
-        </div>
-        <div data-figure="r1-horizon-chart">
-          <div class="r1-chart-stage" style="height: 300px;"><canvas id="r1-horizon-chart"></canvas></div>
-        </div>
-        <div data-figure="r1-quarter-chart">
-          <div class="r1-metric-buttons" id="r1-quarter-metrics" style="justify-content: center; margin-bottom: 1rem;"></div>
-          <div class="r1-chart-stage" style="height: 320px;"><canvas id="r1-quarter-chart"></canvas></div>
-          <!-- the chart script writes a per-view hint here, so this doubles
-               as the caption for the Failure styles tab -->
-          <p id="r1-quarter-note" class="r1-tab__caption"></p>
-        </div>
-        <div data-figure="r1-thinking-chart">
-          <div class="r1-chart-stage" style="height: 300px;"><canvas id="r1-thinking-chart"></canvas></div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -1127,18 +1053,16 @@
   <section class="lp-section">
     <div class="lp-wrap">
       <div class="lp-final">
-        <h2>Interested in evaluating your agent on long-horizon tasks, or collaborating on research?</h2>
-        <p>
-          If you build models or agents, or work on benchmarking and evaluation, we would love to
-          hear from you - whether that means getting your model on the MultiNet 2.0 benchmark,
-          contributing to the environments we are building, or working with us on what comes after!
+        <h2>Work with us</h2>
+        <p style="text-align: center;">
+          Want your model evaluated on MultiNet, or your environment added? Get in touch.
         </p>
         <div class="lp-cta-row" style="justify-content: center;">
           <!-- Same Tally form as the CTA banner and the nav's "Evaluate Your Model"
                entry (SIGNUP in mn-shell.js) - update all three together. -->
-          <a class="lp-btn" href="https://tally.so/r/7RGXaZ?utm_source=multinet-website&amp;utm_medium=website&amp;utm_campaign=multinet-v2-r1-astra-opus"
+          <a class="lp-btn" href="https://info.fig.inc/interest?utm_source=multinet-website&amp;utm_medium=website&amp;utm_campaign=multinet-v2-multidomain"
              target="_blank" rel="noopener noreferrer">
-            <i class="fas fa-paper-plane"></i> Let's work together
+            Let's work together
           </a>
           <a class="lp-btn" href="https://discord.gg/Rk4gAq5aYr" target="_blank" rel="noopener noreferrer">
             <i class="fab fa-discord"></i> Join the Discord
@@ -1149,8 +1073,7 @@
   </section>
 
   <!-- ==================== CITATION ==================== -->
-  <!-- Last section before the footer, which is where anyone looking for a
-       BibTeX block goes first. The nav's Citation entry points at #citation. -->
+  <!-- The menu links to #citation. -->
   <section class="lp-section lp-section--tight" id="citation">
     <div class="lp-wrap">
       <h2 class="lp-h2">Citation</h2>
@@ -1160,7 +1083,7 @@
         <button type="button" class="lp-cite__copy" data-copy-target="lp-cite-plain">
           <i class="far fa-copy" aria-hidden="true"></i> <span>Copy</span>
         </button>
-        <pre id="lp-cite-plain"><code>Guruprasad, P., Rivera, S., Lu, H., Jain, A., Ren, H. and Sikka, H. (2026) Attributing Agentic Failure in Reasoning Vision-Language Models with Interactive 2D Environments. Available at: https://arxiv.org/abs/2611.33162</code></pre>
+        <pre id="lp-cite-plain"><code>Guruprasad, P., Jain, A., Rivera, S., Lu, H., Njoroge, B. and Sikka, H. (2026) Frontier Vision-Language Models Exhibit Jagged Performance Across Varied Representations of the Same Task. Available at: https://multinet.ai/paper.pdf</code></pre>
       </div>
 
       <p class="lp-cite__or">Or use the BibTeX citation</p>
@@ -1169,16 +1092,13 @@
         <button type="button" class="lp-cite__copy" data-copy-target="lp-bibtex">
           <i class="far fa-copy" aria-hidden="true"></i> <span>Copy</span>
         </button>
-        <pre id="lp-bibtex"><code>@misc{guruprasad2026attributingagenticfailurereasoning,
-  title         = {Attributing Agentic Failure in Reasoning Vision-Language Models
-                   with Interactive 2D Environments},
-  author        = {Pranav Guruprasad and Sean Rivera and Helen Lu and Arushi Jain and
-                   Hangliang Ren and Harshvardhan Sikka},
+        <pre id="lp-bibtex"><code>@misc{guruprasad2026jaggedmultimodal,
+  title         = {Frontier Vision-Language Models Exhibit Jagged Performance
+                   Across Varied Representations of the Same Task},
+  author        = {Pranav Guruprasad and Arushi Jain and Sean Rivera and Helen Lu and
+                   Brayan Njoroge and Harshvardhan Sikka},
   year          = {2026},
-  eprint        = {2611.33162},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.LG},
-  url           = {https://arxiv.org/abs/2611.33162}
+  url           = {https://multinet.ai/paper.pdf}
 }</code></pre>
       </div>
     </div>
@@ -1190,9 +1110,9 @@
         <div class="column is-8">
           <div class="content" style="color: #fff;">
             <p class="has-text-centered">
-              <a href="https://www.fig.inc/blog/multinet-v2-preview-astra-opus/" target="_blank" rel="noopener noreferrer" style="color: #90caf9;">Technical Report</a>
+              <a href="paper.pdf" target="_blank" rel="noopener" style="color: #90caf9;">Paper</a>
               &nbsp;&middot;&nbsp;
-              <a href="https://arxiv.org/abs/2611.33162" target="_blank" rel="noopener noreferrer" style="color: #90caf9;">Paper</a>
+              <a href="static/pages/Multinetv2r1.html" style="color: #90caf9;">v2.0 Early Preview</a>
               &nbsp;&middot;&nbsp;
               <a href="static/pages/archive.html" style="color: #90caf9;">MultiNet v1.0</a>
               &nbsp;&middot;&nbsp;
@@ -1210,13 +1130,13 @@
   </footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="static/js/play.js?v=p1c2"></script>
-<script src="static/js/mn-shell.js?v=r11"></script>
-<script src="static/js/v2_r1_results_table.js?v=r12"></script>
-<script src="static/js/v2_r1_finding_charts.js?v=r11"></script>
-<script src="static/js/v2_r1_finding_tabs.js?v=r11"></script>
-<script src="static/js/v2_r1_reel.js?v=r13"></script>
+<script src="static/js/play.js?v=p2m5"></script>
+<script src="static/js/mn-shell.js?v=r20"></script>
+<script src="static/js/mn-toc.js?v=t1"></script>
+<script src="static/js/v2_r2_findings.js?v=f26"></script>
+<script src="static/js/v2_r2_reel.js?v=r3"></script>
+<script src="static/js/v2_r2_results_cards.js?v=c6"></script>
+<script src="static/js/v2_r2_progress_grid.js?v=r10"></script>
 <script src="static/js/lp_headline_stats.js?v=r10"></script>
 
 <script>
@@ -1239,9 +1159,8 @@
     addEventListener("load", sizePop);
   })();
 
-  // Copy the BibTeX. Small enough to live here rather than earn a file.
-  // navigator.clipboard needs a secure context - it is undefined on plain
-  // http from anything but localhost - so fall back rather than throw.
+  // Copy BibTeX. navigator.clipboard needs a secure context, so fall back
+  // when it is undefined.
   document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var src = document.getElementById(btn.dataset.copyTarget);
