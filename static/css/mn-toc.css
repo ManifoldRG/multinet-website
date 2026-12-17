@@ -1,0 +1,86 @@
+/* ============================================================
+   On-page table of contents (homepage)
+
+   Floats in the gutter left of the content and never takes width
+   from it. The widest content is the 1152px inside .lp-wrap--wide,
+   so what fits depends on the window:
+
+     - 1420px and up: labels, always visible
+     - 1200-1419px:   a tick per section; labels on hover or focus
+     - below 1200px:  hidden, there is no gutter to float in
+
+   Markup: index.html. Current-section highlight: static/js/mn-toc.js
+   ============================================================ */
+.mn-toc { display: none; }
+
+@media screen and (min-width: 1200px) and (min-height: 420px) {
+  .mn-toc {
+    --toc-w: 108px;
+    display: block;
+    /* Zero height, so it takes no room in the page: it begins at the top of
+       the hero and sticks under the 52px header once that scrolls away. */
+    position: sticky;
+    top: 52px;
+    height: 0;
+    /* 576px is half the widest content. */
+    margin-left: max(16px, calc(50% - 576px - 24px - var(--toc-w)));
+    width: var(--toc-w);
+    z-index: 900; /* under the header (1000) and the drawer (2000) */
+  }
+  .mn-toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    /* The hero's own top padding, so the first entry meets its first line. */
+    position: relative;
+    top: 2.75rem;
+  }
+  .mn-toc a {
+    display: block;
+    padding: 0.38rem 0 0.38rem 0.7rem;
+    border-left: 2px solid #e2e8f0;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: #64708a;
+    text-decoration: none;
+    transition: color 0.16s ease, border-color 0.16s ease;
+  }
+  .mn-toc a:hover { color: #12151c; border-left-color: #9fb3c8; }
+  .mn-toc a[aria-current] {
+    color: #005A9C;
+    border-left-color: #005A9C;
+    font-weight: 600;
+  }
+  .mn-toc a:focus-visible { outline: 2px solid #005A9C; outline-offset: 2px; }
+}
+
+@media screen and (min-width: 1560px) {
+  .mn-toc { --toc-w: 160px; }
+}
+
+@media screen and (min-width: 1200px) and (max-width: 1419px) {
+  .mn-toc {
+    margin-left: 0;
+    width: 22px;
+  }
+  .mn-toc ol {
+    padding: 0.5rem 0 0.5rem 6px;
+    overflow: hidden;
+    border-radius: 0 10px 10px 0;
+  }
+  .mn-toc a { white-space: nowrap; }
+  .mn-toc a span { opacity: 0; }
+  .mn-toc:hover,
+  .mn-toc:focus-within { width: 200px; }
+  .mn-toc:hover ol,
+  .mn-toc:focus-within ol {
+    background: #fff;
+    box-shadow: 0 6px 22px rgba(12, 18, 28, 0.14);
+  }
+  .mn-toc:hover a span,
+  .mn-toc:focus-within a span { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mn-toc a { transition: none; }
+}

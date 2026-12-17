@@ -4,7 +4,7 @@
    Two recorded episodes per model, all of them failures. A row of
    model pills picks the model; a lighter row underneath picks
    which of that model's clips to play, tinted in that model's
-   brand colour.
+   brand color.
 
    Both the landing page and the full analysis page show this, so
    the clip list lives here rather than in either page - adding a
@@ -31,7 +31,7 @@
 
   // Brand marks live in static/images/logos/ (see the README there). All ten
   // clips come from one render setup (short model label, header chip in the
-  // model's colour below). The original six clips (Opus 4.8's headed
+  // model's color below). The original six clips (Opus 4.8's headed
   // "Claude") stay in static/videos/r1_reels/, unreferenced.
   // Order is pill order: Astra and Opus 5.5 on the first row, the other three
   // below (ROW_BREAK_AFTER).
@@ -113,7 +113,7 @@
         b.classList.toggle("active", j === mi);
       });
 
-      // rebuild the clip row for the selected model, in that model's colour
+      // rebuild the clip row for the selected model, in that model's color
       clipBar.innerHTML = "";
       clipBar.style.setProperty("--brand", m.brand);
       m.clips.forEach(function (c, j) {
@@ -150,7 +150,7 @@
       modelBar.appendChild(b);
       pills.push(b);
       // The pill's left padding is cut short to sit beside the mark; with no
-      // mark, match the right padding so the name is centred.
+      // mark, match the right padding so the name is centered.
       if (!m.logo) b.style.paddingLeft = getComputedStyle(b).paddingRight;
     });
 

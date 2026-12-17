@@ -14,7 +14,7 @@
       failure styles.
    5. #r1-thinking-chart - thinking spent per turn, log scale.
 
-   They use the model brand colours so a reader can follow a
+   They use the model brand colors so a reader can follow a
    model across the page.
 
    Data: static/data/v2_r1_results.json
@@ -22,7 +22,7 @@
 (function () {
   "use strict";
 
-  var COLOUR = {
+  var COLOR = {
     "Claude Opus 4.8": "#D97757",
     "Kimi k2.6": "#111111",
     "Qwen3.6-27B": "#6950EF",
@@ -181,7 +181,7 @@
         data: {
           labels: q.xLabels,
           datasets: q.series.map(function (s) {
-            var c = COLOUR[s.model] || "#666";
+            var c = COLOR[s.model] || "#666";
             return {
               label: s.model,
               data: s[metric],
@@ -249,7 +249,7 @@
         datasets: [{
           label: "R\u00b2 of progress on shortest-path length",
           data: h.series.map(function (s) { return Math.round(s.r2 * 1000) / 10; }),
-          backgroundColor: h.series.map(function (s) { return COLOUR[s.model] || "#666"; }),
+          backgroundColor: h.series.map(function (s) { return COLOR[s.model] || "#666"; }),
           borderRadius: 3
         }]
       },
@@ -292,7 +292,7 @@
       data: {
         labels: t.turns,
         datasets: t.series.map(function (s) {
-          var c = COLOUR[s.model] || "#666";
+          var c = COLOR[s.model] || "#666";
           return {
             label: s.model + (s.exact ? "" : " (est.)"), data: s.median,
             borderColor: c, backgroundColor: c,
