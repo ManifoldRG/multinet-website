@@ -52,7 +52,7 @@
   // Tally form, tagged so website sign-ups are told apart from the blog's.
   // Declared here rather than beside the banner because the nav tree below is
   // built at load time and would otherwise read it as undefined.
-  var SIGNUP = "https://tally.so/r/7RGXaZ?utm_source=multinet-website&utm_medium=website&utm_campaign=multinet-v2-multidomain";
+  var SIGNUP = "https://info.fig.inc/interest?utm_source=multinet-website&utm_medium=website&utm_campaign=multinet-v2-multidomain";
   // The early preview's report and paper. They stay linked from its own page.
   var REPORT = "https://www.fig.inc/blog/multinet-v2-preview-astra-opus/";
   var PREPRINT = "https://arxiv.org/abs/2611.33162";
