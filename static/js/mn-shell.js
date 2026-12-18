@@ -56,9 +56,10 @@
   // The early preview's report and paper. They stay linked from its own page.
   var REPORT = "https://www.fig.inc/blog/multinet-v2-preview-astra-opus/";
   var PREPRINT = "https://arxiv.org/abs/2611.33162";
-  // The current release's paper, hosted on this site. Also linked from
-  // index.html's hero, findings and footer.
-  var PAPER = url("paper.pdf");
+  // The current release's paper on arXiv. Also linked from index.html's
+  // hero, findings, citation and footer. paper.pdf stays on the site so links
+  // already shared to it keep working.
+  var PAPER = "https://arxiv.org/abs/2612.28098";
   var EARLY = url("static/pages/Multinetv2r1.html");
 
   // ---- The whole site, in one tree ----------------------------------------
